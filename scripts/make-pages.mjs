@@ -12,11 +12,18 @@ const SCREENS = join(site, 'img', 'screens');
 
 // shots: [file, tab label, caption, width, height]; phones: [file, caption]
 const apps = [
+  { id: 'turbosuite-app', plat: 'Android', name: 'TurboSuite app', color: '#e5484d', kind: 'App', icon: 'turbosuite-app',
+    tag: 'One Android app for the whole suite, by voice and in the car.',
+    body: 'It installs and updates the other apps, and lets you use the ones you connect by saying “Hey Turbo”. In Android Auto it appears as TurboDroid Auto.',
+    facts: [['Voice', 'Speech is recognised on the phone itself; no sound leaves it.'], ['Your say', 'An app is only used after you connect it.'], ['In the car', 'TurboDroid Auto is a media app with a talk button that shows what TurboMusic plays.'], ['Gemini', 'Optional, with your own key, for what no app can answer. It only looks into an app you allow.']],
+    runs: ['Android 10 or newer', 'Android Auto'], status: 'New. Speech and the car screen are still being tried out in real use.', licence: 'PolyForm Noncommercial',
+    where: 'An Android app', port: 'none', blurb: 'The hub: installs the apps, voice, Android Auto.',
+    links: [['Get it', 'turbosuite-app/releases', true], ['Source', 'turbosuite-app']], },
   { id: 'turbomusic', plat: 'Web, Windows, Linux, Android', name: 'TurboMusic', color: '#a855f7', kind: 'App', icon: 'turbomusic',
     tag: 'Rank your music by asking one question: which is better?',
     body: 'A music library manager for someone who owns their files and cares what ranks first. Head-to-head votes become a 0 to 10 rating for every track, and everything keeps working offline.',
     facts: [['Votes', 'An append-only log. Ratings are replayed from it, so voting on several devices merges cleanly.'], ['Playing', 'A real queue, rules like “always play B right after A”, crossfade, a ten-band equaliser and synced lyrics.'], ['Library', 'Eras, albums, releases and notes, with search chips like <code>artist:</code> and <code>rating:</code>.'], ['Sync', 'Each client holds the whole library and syncs with a small server, for example on a Raspberry Pi.']],
-    runs: ['Web (installable)', 'Windows', 'Linux', 'Android and Android Auto', 'self-hosted server'], status: 'Feature complete and in daily use, says its README.', licence: 'MIT',
+    runs: ['Web (installable)', 'Windows', 'Linux', 'Android and Android Auto', 'self-hosted server'], status: 'Feature complete and in daily use, says its README.', licence: 'PolyForm Noncommercial',
     where: 'Web, desktop and Android clients with a small server (a Pi works)', port: '47813', blurb: 'Library manager that ranks tracks by head-to-head votes.',
     links: [['Get it', 'turbomusic/releases', true], ['Source', 'turbomusic']],
     shots: [['music-desk-home', 'Home', 'Home: the weekly recap, library stats and a month of listening.', 1440, 900], ['music-desk-albums', 'Albums', 'The album grid, every cover a picture of its own.', 1440, 900], ['music-desk-rank', 'Rank', 'Head to head: two tracks, one question.', 1440, 900], ['music-desk-album', 'An album', 'An album page with per-track ratings and its releases.', 1440, 900], ['music-desk-tracks', 'Tracks', 'All tracks, sorted by rating.', 1440, 900]] },
@@ -24,7 +31,7 @@ const apps = [
     tag: 'A recipe box, a pantry and a shopping list that stays in sync.',
     body: 'Import recipes from websites, keep them in one place, and add only the ingredients you are missing to a list shared by everyone in the home.',
     facts: [['Recipes', 'A recipe shows what you already have and adds just the rest to the list. Scale servings, switch unit modes, mark “I cooked this”.'], ['Shopping', 'The list updates live on every phone; ticking things off puts them in the pantry.'], ['On a phone', 'Built phone first: bottom navigation, big touch targets, steppers instead of typing.'], ['Hosting', 'A few accounts on one self-hosted server, and no paid service anywhere.']],
-    runs: ['Web (phone first)', 'self-hosted server', 'Android (early)'], status: 'The web app is the main thing; the Android build is early.', licence: 'MIT',
+    runs: ['Web (phone first)', 'self-hosted server', 'Android (early)'], status: 'The web app is the main thing; the Android build is early.', licence: 'PolyForm Noncommercial',
     where: 'A self-hosted server with a phone-first web app, and an early Android app', port: '47900', blurb: 'Recipe box, pantry and a shared shopping list.',
     links: [['Get it', 'turbopantry/releases', true], ['Source', 'turbopantry']],
     shots: [['pantry-desk-recipes', 'Recipes', 'The recipe box.', 1440, 900], ['pantry-desk-recipe', 'A recipe', 'A recipe with its ingredients checked against the pantry.', 1440, 900], ['pantry-desk-shopping', 'Shopping list', 'The shared shopping list, grouped by section of the shop.', 1440, 900]],
@@ -33,7 +40,7 @@ const apps = [
     tag: 'To-dos and notes in one small app.',
     body: 'There is one kind of thing: you type something and it is on your list. Tick it to finish it, or send it to tags to keep it.',
     facts: [['Tags', 'With emoji and colour that tint the items, nested, and an optional wall of cards.'], ['Careful', 'Warns instead of overwriting when the same item changed on another device.'], ['Leaving', 'Imports and exports Standard Notes, Vikunja and its own backup, so you can go at any time.'], ['Android', 'An app with a home-screen widget, quick add and a share target.']],
-    runs: ['Web', 'Android', 'self-hosted server'], status: 'Web and server first; the Android app is early.', licence: 'MIT',
+    runs: ['Web', 'Android', 'self-hosted server'], status: 'Web and server first; the Android app is early.', licence: 'PolyForm Noncommercial',
     where: 'A self-hosted server (a systemd service, one command to install), web and Android', port: '47901', blurb: 'To-dos and notes, tags, import and export.',
     links: [['Get it', 'turbokeep/releases', true], ['Source', 'turbokeep']],
     shots: [['keep-desk-home', 'Tasks', 'Tasks, with tags on the left and what is due soon beside them.', 1440, 900], ['keep-desk-wall', 'The wall', 'The same notes as a wall of cards, tinted by their tags.', 1440, 900], ['keep-desk-note', 'A note', 'A note opened in place in the list.', 1440, 900]],
@@ -42,7 +49,7 @@ const apps = [
     tag: 'A lightweight video editor for short vertical clips.',
     body: 'A multi-track editor for short vertical videos, and longer 16:9 edits too, with automatic captions built in.',
     facts: [['Timeline', 'Multi-track video and audio at 60 fps, with keyframes on every setting.'], ['Captions', 'Automatic captions from a local Whisper model, with caption styles and fonts.'], ['Files', 'Exports MP4 or WebM in the app. Projects are small <code>.turbocut</code> files.'], ['One codebase', 'Web, wrapped for Windows and Ubuntu (Electron) and Android (Capacitor).']],
-    runs: ['Windows', 'Ubuntu', 'Android', 'Web'], status: 'Builds for each platform; every push publishes a release.', licence: 'MIT',
+    runs: ['Windows', 'Ubuntu', 'Android', 'Web'], status: 'Builds for each platform; every push publishes a release.', licence: 'PolyForm Noncommercial',
     where: 'Windows, Ubuntu and Android apps, or served from a web bundle', port: 'the web server takes <code>--port</code>', blurb: 'Multi-track video editor with automatic captions.',
     links: [['Get it', 'turbocut/releases', true], ['Source', 'turbocut']],
     shots: [['cut-desk-edit', null, 'Two clips on the timeline with captions on their own track. The footage is a drawn sample clip, not a camera recording.', 1440, 900]] },
@@ -61,7 +68,7 @@ const apps = [
     facts: [['Money in, out', 'Transactions, transfers between accounts and categories, with undo on delete.'], ['Recurring', 'Subscriptions from daily to every two years, yours, someone else’s, or a loan with a person.'], ['Debts', 'Repayment history, plus an NZ student loan preset.'], ['Your data', 'Lives in your browser and in <code>.db</code> files you export yourself.']],
     runs: ['Browser only', 'no account', 'NZD, USD, EUR'], status: 'Runs entirely in the browser.', licence: 'MIT',
     where: 'A static page in your browser, nothing to host but the files', port: 'none', blurb: 'Accounts, subscriptions, debts and graphs, in the browser.',
-    links: [['Open the web app', 'https://web.turbobudget.prismalite.org', true, true], ['Get it', 'turbobudget/releases'], ['Source', 'turbobudget']],
+    links: [['Open the web app', 'https://web.turbobudget.prismalite.org', true, true], ['Source', 'turbobudget']],
     note: 'Runs entirely in your browser, so the web app is the app. Saved data is kept per address, so it stays on the device and address you used.',
     shots: [['budget-desk-accounts', 'Accounts', 'Accounts and recent transactions.', 1440, 900], ['budget-desk-subs', 'Subscriptions', 'Recurring payments, with a projection.', 1440, 900], ['budget-desk-debts', 'Debts', 'Money owed, and money owed to you.', 1440, 560], ['budget-desk-graphs', 'Graphs', 'Spending by category, debt by person and balances.', 1440, 900]] },
   { id: 'turbobox', plat: 'Android', name: 'TurboBox', color: '#a6e22e', kind: 'App', icon: 'turbobox',
@@ -78,16 +85,38 @@ const apps = [
     runs: ['Linux (.deb, rolling nightly)', 'Windows and macOS planned'], status: 'Early development. The Linux package is built by an untested CI job.', licence: 'GPL-3.0 (a fork of Prism Launcher)',
     where: 'A desktop app built with Qt 6 and C++ (Linux .deb as a rolling nightly)', port: 'none', blurb: 'Desktop app for installing and running Minecraft servers.',
     links: [['Nightly build', 'turbomc-server/releases/tag/nightly', true], ['Source', 'turbomc-server']], },
+  { id: 'turbochat', plat: 'Web', name: 'TurboChat', color: '#5b8cff', kind: 'App', icon: 'turbochat',
+    tag: 'A small, self-hosted group messenger.',
+    body: 'Groups and channels with live messages, search across everything, photos and videos that can disappear, and passkey sign-in, on your own server.',
+    facts: [['Messages', 'Replies, edits, unread markers and search with filters such as <code>from:</code> and <code>before:</code>.'], ['Camera', 'Photos and video with live filters; view once, or gone after a set time.'], ['Server', 'One Rust program with SQLite, made for a Raspberry Pi.'], ['Not there', 'No calls, and no end-to-end encryption: the server stores messages as plain text so it can search them.']],
+    runs: ['Web (installable)', 'self-hosted server'], status: 'Releases are published; there are no native clients.', licence: 'MIT',
+    where: 'A self-hosted server with an installable web app', port: '47904', blurb: 'Self-hosted group messenger with search.',
+    links: [['Get it', 'turbochat/releases', true], ['Source', 'turbochat']], },
+  { id: 'turboviewer', plat: 'Browser extension, Android', name: 'TurboViewer', color: '#ff5c7a', kind: 'App', icon: 'turboviewer',
+    tag: 'Your YouTube history and stats, kept on your own device.',
+    body: 'It records what you really watch, shows statistics about it, imports your Google Takeout history and backs it all up to a file you control. No account, no server, no analytics.',
+    facts: [['Watch time', 'Time actually playing, how far you got, and on which device.'], ['Your history', 'Takeout import and encrypted backups that merge without duplicating.'], ['Your screens', 'Home, Shorts, history and stats in your own theme; the Android app also blocks ads.'], ['Devices', 'Phone and computer can sync over your local network.']],
+    runs: ['Chromium-based browsers', 'Android'], status: 'Released often. Firefox is not supported.', licence: 'PolyForm Noncommercial',
+    where: 'A browser extension and an Android app', port: 'none', blurb: 'YouTube history and stats, kept on your device.',
+    links: [['Get it', 'turboviewer/releases', true], ['Source', 'turboviewer']], },
+  { id: 'turboconfig-loader', plat: 'Linux, Windows, macOS', name: 'TurboConfig Loader', color: '#f5c542', kind: 'App', icon: 'turboconfig-loader',
+    tag: 'Move a whole OBS Studio setup between computers as one file.',
+    body: 'It finds your OBS installs and applies scenes, sources, profiles, stream settings, media and the list of plugins into any of them.',
+    facts: [['One file', 'Save a setup as an <code>.obsbundle</code> and apply it on another system.'], ['Stream keys', 'Left out unless you choose to include them.'], ['Missing things', 'Missing media and plugins are reported in plain words.'], ['Git', 'A setup can live in a repository.']],
+    runs: ['Linux', 'Windows', 'macOS (unsigned)'], status: 'Usable, not yet proven on every system, says its README.', licence: 'PolyForm Noncommercial',
+    where: 'A desktop app for Linux, Windows and macOS', port: 'none', blurb: 'Carries an OBS Studio setup between computers.',
+    links: [['Get it', 'turboconfig-loader/releases', true], ['Source', 'turboconfig-loader']], },
   { id: 'turboui', plat: 'Rust', name: 'TurboUI', color: '#e8571f', kind: 'Toolkit', icon: null, tile: 'UI',
     tag: 'One way to describe a screen, drawn natively on each platform.',
     body: 'Not an app: a toolkit. A screen is written once, in Rust, from plain building blocks (boxes, text) and named theme tokens. TurboUI works out where everything goes, and a thin backend per platform draws the result. TurboMC Server is its first user.',
-    facts: [['Themes', 'Palettes are generated from the engine’s real colour themes, with a flat style and a Liquid Glass one, so the colours match the web apps exactly.'], ['Backends', 'Desktop through GPUI, and a software renderer that is also the reference. Android, iOS and the web are not started.'], ['Checked by', 'Layout tests and golden-image tests that need no GPU, plus a test that the real GPUI output matches the reference.'], ['Missing', 'Text input, scrolling, hover, images and animation. It is version zero.']],
+    facts: [['Themes', 'Palettes are generated from the engine’s real colour themes, with a flat style and a Liquid Glass one, so the colours match the web apps exactly.'], ['Backends', 'Desktop through GPUI, and a software renderer that is also the reference. Android, iOS and the web are not started.'], ['Checked by', 'Layout tests and golden-image tests that need no GPU, plus a test that the real GPUI output matches the reference.'], ['Missing', 'Text selection, very long lists, images, text wrapping, accessibility, and the Android, iOS and web backends. It is version zero.']],
     runs: ['Rust 1.88 or newer', 'cargo test'], status: 'Version zero. Layout and the reference renderer are tested.', licence: 'MIT',
     where: 'A Rust workspace: <code>cargo run -p turboui-demo</code>', port: 'none', blurb: 'Rust toolkit that lays a screen out once and draws it natively.',
     links: [['Source', 'turboui', true]],
     shots: [['turboui-demo', null, 'TurboUI’s demo screen, a server list in the style of TurboMC Server, drawn by TurboUI’s own software renderer.', 1200, 760]] },
 ];
 
+const named = (l) => apps.filter((a) => a.licence === l).map((a) => a.name).join(', ').replace(/, ([^,]*)$/, ' and $1');
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const plain = (s) => s.replace(/<[^>]+>/g, '');
 const num = (i) => String(i + 1).padStart(2, '0');
@@ -191,7 +220,7 @@ const foot = `
     </div>
     <div>
       <h2>Licences, privacy</h2>
-      <p>The apps are MIT licensed, except TurboMC Server, which is GPL-3.0 because it is a fork of Prism Launcher.</p>
+      <p>Licences differ by app: PolyForm Noncommercial or MIT, and GPL-3.0 for TurboMC Server. <a href="/about/">Which is which</a>.</p>
       <p>This site loads no third-party scripts, fonts or trackers.</p>
     </div>
   </div>
@@ -206,15 +235,15 @@ const foot = `
 
 // ------------------------------------------------------------------ the home page
 const shotsCount = apps.filter((a) => a.shots).length;
-const index = `${head('TurboSuite: small vibecoded apps that look and update the same way', `TurboSuite: ${apps.filter((a) => a.kind === 'App').map((a) => a.name).join(', ')} and the TurboUI toolkit. Vibecoded apps made for personal use first. Open source, real screenshots, one shared engine.`, '/', '<link rel="prefetch" href="/about/">\n<link rel="preload" href="/assets/fonts/fraunces-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>\n')}
+const index = `${head('TurboSuite: small vibecoded apps that look and update the same way', `TurboSuite: ${apps.filter((a) => a.kind === 'App').map((a) => a.name).join(', ')} and the TurboUI toolkit. Vibecoded apps made for personal use first. Source on GitHub, one shared engine.`, '/', '<link rel="prefetch" href="/about/">\n<link rel="preload" href="/assets/fonts/fraunces-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>\n')}
 ${top('home')}
 <main id="main">
   <div class="hero" id="top">
     <div class="wrap hero-grid">
       <div>
-        <p class="kicker">${apps.filter((a) => a.kind === 'App').length} apps and a toolkit · open source</p>
+        <p class="kicker">${apps.filter((a) => a.kind === 'App').length} apps and a toolkit · source on GitHub</p>
         <h1>Small apps for <span class="hl">ordinary jobs</span>, built to feel like one.</h1>
-        <p class="lede">Music you rank, recipes that talk to your shopping list, notes, video, documents, a budget, a browser that stays awake and a window for Minecraft servers. Every one is open source, and they all look, move and update the same way.</p>
+        <p class="lede">Music you rank, recipes that talk to your shopping list, notes, chat, video, documents, a budget, your own YouTube history, and one app that ties them together by voice. The source of every one is public, and they are built to look, move and update the same way.</p>
         <div class="cta">
           <a class="btn btn-accent" href="#apps">See the apps</a>
           <button type="button" class="btn look-open" data-look-open hidden>Try another look</button>
@@ -234,7 +263,7 @@ ${top('home')}
       <div class="sec-head">
         <p class="kicker">In this suite</p>
         <h2 id="apps-h">What is here</h2>
-        <p>Eight apps and one toolkit, in the order they were made. Pick one to jump to it.</p>
+        <p>${apps.filter((a) => a.kind === 'App').length} apps and one toolkit. Pick one to jump to it.</p>
       </div>
       <ol class="index">
 ${apps.map((a, i) => `        <li><a href="#${a.id}"><span class="n">${num(i)}</span><span class="nm">${a.icon ? `<img src="/img/apps/${a.icon}.png" width="32" height="32" alt="">` : `<span class="ui-tile" style="--app:${a.color};width:1.9rem;height:1.9rem;font-size:.7rem" aria-hidden="true">${a.tile}</span>`}${a.name}</span><span class="what">${a.blurb}</span><span class="meta"><b>${a.kind}</b> · ${a.plat}</span></a></li>`).join('\n')}
@@ -251,7 +280,7 @@ ${apps.map(appHtml).join('\n')}
       <div class="sec-head">
         <p class="kicker">Looks</p>
         <h2 id="looks-h">One app, as many looks as you like</h2>
-        <p>Every app uses the same theme engine, so a look is a setting, not a rebuild. Below is TurboMusic’s album page in four of them. This page uses the same engine: press <b>Look</b> in the corner to change it, and the screenshots follow (every capture exists in a dark and a light version).</p>
+        <p>The apps draw their looks from one theme engine, so a look is a setting, not a rebuild; which looks each one carries differs. Below is TurboMusic’s album page in four. This page uses the same engine: press <b>Look</b> in the corner to change it, and the screenshots follow (every capture exists in a dark and a light version).</p>
       </div>
       <div class="looks">
         <figure class="shot card frame"><img src="/img/screens/turbomusic-look-dark.webp" width="1440" height="560" alt="Albums page in TurboMusic with its own dark palette" loading="lazy" decoding="async"><figcaption><span>Own dark palette, Standard v2</span><span>TurboMusic</span></figcaption></figure>
@@ -259,7 +288,7 @@ ${apps.map(appHtml).join('\n')}
         <figure class="shot card frame"><img src="/img/screens/turbomusic-look-glass.webp" width="1440" height="560" alt="Albums page in TurboMusic in the Glass lens style" loading="lazy" decoding="async"><figcaption><span>Glass lens</span><span>TurboMusic</span></figcaption></figure>
         <figure class="shot card frame"><img src="/img/screens/turbomusic-look-cyber.webp" width="1440" height="560" alt="Albums page in TurboMusic in the Neon night style" loading="lazy" decoding="async"><figcaption><span>Neon night</span><span>TurboMusic</span></figcaption></figure>
       </div>
-      <p class="fine">The apps carry up to 33 UI styles and 75 colour palettes. This site loads the neutral set (9 styles, 29 palettes), the one the engine keeps free of other companies’ names and trade dress. The screenshots come in two versions, dark and light, and follow whichever palette is active; they do not follow each palette’s exact colours.</p>
+      <p class="fine">The engine’s web themes run to dozens of UI styles and palettes. This site loads the neutral set (9 styles, 29 palettes), the one the engine keeps free of other companies’ names and trade dress. The screenshots come in two versions, dark and light, and follow whichever palette is active; they do not follow each palette’s exact colours.</p>
     </div>
   </section>
 
@@ -334,7 +363,7 @@ ${top('about')}
     <div class="prose">
       <h2>Made to fit one life first</h2>
       <p>The apps exist because they were wanted for everyday life, so they fit those habits before anyone else’s. If they suit you too, great. Expect rough edges, and expect them to change when those needs do.</p>
-      <p>They are shared because they are open source and might be useful, not because they are products built for everyone. Read an app’s README before you rely on it, and keep your own backups of anything you cannot lose.</p>
+      <p>Their source is shared because they might be useful, not because they are products built for everyone. Read an app’s README before you rely on it, and keep your own backups of anything you cannot lose.</p>
     </div>
   </div>
 
@@ -355,7 +384,8 @@ ${top('about')}
     <div class="rail-label">Licences</div>
     <div class="prose">
       <h2>Licences and independence</h2>
-      <p>The apps are MIT licensed. The exception is TurboMC Server, which is a fork of Prism Launcher and so uses the GPL-3.0. It is not affiliated with, endorsed by or supported by the Prism Launcher project, Mojang or Microsoft.</p>
+      <p>${named('PolyForm Noncommercial')} are under the PolyForm Noncommercial License 1.0.0: free to use, change and share for noncommercial purposes, while selling them needs a separate licence. Releases from before 7 December 2026 were MIT and stay MIT for whoever has them. This is not an open source licence.</p>
+      <p>${named('MIT')} are MIT licensed. TurboMC Server is a fork of Prism Launcher and so uses the GPL-3.0. It is not affiliated with, endorsed by or supported by the Prism Launcher project, Mojang or Microsoft.</p>
       <p>This site loads no third-party scripts, fonts or trackers.</p>
       <p><a class="textlink" href="/#apps">Back to the apps</a></p>
     </div>
