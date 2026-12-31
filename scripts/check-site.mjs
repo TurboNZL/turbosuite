@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(fileURLToPath(new URL('../site', import.meta.url)));
 const argv = process.argv.slice(2), shotsDir = argv.includes('--shots') ? resolve(argv[argv.indexOf('--shots') + 1]) : null;
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.txt': 'text/plain', '.json': 'application/json' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.wasm': 'application/wasm', '.txt': 'text/plain', '.json': 'application/json' };
 
 // the headers Cloudflare Pages will send for every path (the `/*` block of site/_headers), so a policy that breaks the page fails here
 const allHeaders = {};
@@ -64,7 +64,8 @@ async function readThrough(page) {
   await page.waitForFunction(() => [...document.images].filter((i) => i.offsetParent !== null).every((i) => i.complete), null, { timeout: 8000 }).catch(() => {});
 }
 
-const PAGES = [['home', '/'], ['about', '/about/']];
+// ?plain: the written pages, which are what a browser without WebGL 2 gets; the drawn site is checked at the end
+const PAGES = [['home', '/?plain'], ['about', '/about/?plain']];
 for (const [pname, path] of PAGES) {
   for (const [name, width, height] of [['desktop', 1440, 900], ['tablet', 820, 1100], ['phone', 390, 844]]) {
     for (const scheme of ['dark', 'light']) {
@@ -116,7 +117,7 @@ for (const [pname, path] of PAGES) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await ctx.newPage();
   watch(page, 'notice');
-  await page.goto(origin + '/', { waitUntil: 'load' });
+  await page.goto(origin + '/?plain', { waitUntil: 'load' });
   const home = await page.evaluate(() => ({ hero: document.querySelector('.hero-note')?.textContent ?? '', heroLink: document.querySelector('.hero-note a')?.getAttribute('href'), foot: document.querySelector('.site-foot')?.textContent ?? '', footLink: !!document.querySelector('.site-foot a[href="/about/"]'), nav: !!document.querySelector('.site-nav a[href="/about/"]') }));
   if (!/vibecoded/i.test(home.hero) || !/personal use/i.test(home.hero)) bad('notice', 'the hero must say, plainly, that the apps are vibecoded and for personal use first');
   if (home.heroLink !== '/about/') bad('notice', 'the hero note must link to /about/');
@@ -137,7 +138,7 @@ for (const [pname, path] of PAGES) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, javaScriptEnabled: false });
   const page = await ctx.newPage();
   watch(page, 'no-js');
-  await page.goto(origin + '/', { waitUntil: 'load' });
+  await page.goto(origin + '/?plain', { waitUntil: 'load' });
   const r = await page.evaluate(() => ({ hiddenShots: [...document.querySelectorAll('[data-shot]')].filter((e) => e.offsetParent === null).length, invisible: [...document.querySelectorAll('.reveal')].filter((e) => getComputedStyle(e).opacity !== '1').length, tabs: [...document.querySelectorAll('.tabs')].filter((e) => e.offsetParent !== null).length, lightShown: [...document.images].filter((i) => i.classList.contains('shot-light') && i.offsetParent !== null).length, look: !!document.querySelector('[data-look-open]:not([hidden])') }));
   if (r.hiddenShots) bad('no-js', `${r.hiddenShots} screenshots hidden without JavaScript`);
   if (r.invisible) bad('no-js', `${r.invisible} sections invisible without JavaScript`);
@@ -153,7 +154,7 @@ for (const [pname, path] of PAGES) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark' });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => bad('styles', `page error: ${e.message}`));
-  await page.goto(origin + '/', { waitUntil: 'load' });
+  await page.goto(origin + '/?plain', { waitUntil: 'load' });
   const uis = ['default', 'soft', 'bevel', 'toolbar', 'liquid', 'terminal', 'lcd', 'neon', 'material']; // the open pack's nine UI styles
   for (const ui of uis) {
     await page.evaluate((u) => window.__turbothemesEngine.apply({ theme: 'default', ui: u }), ui);
@@ -182,7 +183,7 @@ for (const [pname, path] of PAGES) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark' });
   const page = await ctx.newPage();
   watch(page, 'picker');
-  await page.goto(origin + '/', { waitUntil: 'load' });
+  await page.goto(origin + '/?plain', { waitUntil: 'load' });
   const real = () => page.evaluate(() => ({ theme: document.documentElement.dataset.theme, ui: document.documentElement.dataset.ui, mode: document.documentElement.dataset.mode }));
   const start = await real();
   await page.locator('.site-top [data-look-open]').click();
@@ -255,6 +256,30 @@ for (const [pname, path] of PAGES) {
 }
 
 await browser.close();
+
+// the drawn site (native/web): it takes over where there is WebGL 2, says what it must, and keeps the address
+{
+  const content = JSON.parse(await readFile(join(root, 'content.json'), 'utf8'));
+  if (!/vibecoded/i.test(content.notice) || !content.about.some((n) => /vibecoded/i.test(n.text))) bad('drawn', 'content.json must say the apps are vibecoded');
+  for (const a of content.apps) if (a.icon) await stat(join(root, a.icon)).catch(() => bad('drawn', `${a.id}: no icon at ${a.icon}`));
+  const gl = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ['--use-angle=swiftshader', '--use-gl=angle', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const png = await readFile(join(root, 'icon-192.png'));
+  for (const [name, width, height] of [['desktop', 1440, 900], ['phone', 390, 844]]) {
+    const page = await (await gl.newContext({ viewport: { width, height } })).newPage();
+    // screenshots from the apps' repositories are stood in for: the check asks nothing of the network
+    await page.route('https://raw.githubusercontent.com/**', (r) => (r.request().url().endsWith('.json') ? r.fulfill({ json: [], headers: { 'access-control-allow-origin': '*' } }) : r.fulfill({ body: png, contentType: 'image/png', headers: { 'access-control-allow-origin': '*' } })));
+    page.on('pageerror', (e) => bad(`drawn/${name}`, `page error: ${e.message}`));
+    page.on('console', (m) => { if (m.type() === 'error') bad(`drawn/${name}`, `console error: ${m.text()}`); });
+    for (const hash of ['', '#app/turbomusic', '#about', '#look']) {
+      await page.goto(`${origin}/${hash}`);
+      await page.reload();
+      await page.waitForSelector('html.drawn', { timeout: 60000 }).catch(() => bad(`drawn/${name}`, `${hash || 'home'} was never drawn`));
+      await page.waitForTimeout(1500);
+      if (shotsDir) await page.screenshot({ path: join(shotsDir, `drawn-${name}-${hash.replace(/\W+/g, '-') || 'home'}.png`) });
+    }
+  }
+  await gl.close();
+}
 server.close();
 if (problems.length) { console.log(`\n${problems.length} problem(s)`); process.exit(1); }
 console.log('\nsite ok');

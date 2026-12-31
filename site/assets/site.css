@@ -258,3 +258,7 @@ dialog.look::backdrop { background: hsl(0 0% 0% / .55); }
   .js .reveal:not(.in) { opacity: 1; }
   .js .stage[hidden] { display: block !important; }
 }
+
+/* the drawn site (assets/app.js) has taken over: the canvas is the page */
+html.drawn, html.drawn body { margin: 0; height: 100%; overflow: hidden; }
+html.drawn body > :not(canvas) { display: none !important; }

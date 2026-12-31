@@ -1,0 +1,5 @@
+{
+  "icons": ["LayoutGrid", "Info", "Settings", "ExternalLink", "Download", "Code", "Music", "BookOpen", "Smartphone", "Monitor", "ChevronRight", "FileText", "Globe"],
+  "own": {},
+  "copies": ["screens", "egui-kit", "egui-paint"]
+}

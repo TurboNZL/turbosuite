@@ -1,0 +1,65 @@
+// The drawn site: the engine's painter in WebAssembly (native/web) over content.json. The plain page stays when the browser cannot
+// (no WebAssembly or WebGL 2), when something fails, or when ?plain is in the address. This file fetches, remembers and keeps the address.
+const RAW = 'https://raw.githubusercontent.com/TurboNZL';
+const kept = (k) => { try { return localStorage.getItem(`suite.${k}`) || ''; } catch { return ''; } };
+let wasm, canvas;
+const asked = new Set();
+
+/** An app's repository may say which screenshots to show: docs/screenshots/site.json, [{"file": "home.png", "caption": "…"}]. */
+async function list(hash) {
+  const app = /^#?app\/([a-z0-9-]+)$/.exec(hash)?.[1];
+  if (!app || asked.has(app)) return;
+  asked.add(app);
+  try {
+    const answer = await fetch(`${RAW}/${app}/HEAD/docs/screenshots/site.json`);
+    if (!answer.ok) return;
+    const shots = (await answer.json()).filter((s) => /^[\w-]+\.(png|webp|jpe?g)$/.test(s.file)).slice(0, 8);
+    wasm.shots(app, JSON.stringify(shots.map((s) => ({ url: `${RAW}/${app}/HEAD/docs/screenshots/${s.file}`, caption: String(s.caption ?? '') }))));
+  } catch { /* the bundled ones stay */ }
+}
+
+window.site = {
+  want(url) {
+    const picture = new Image();
+    picture.crossOrigin = 'anonymous';
+    picture.onload = () => {
+      const icon = url.endsWith('.svg');
+      const width = icon ? 192 : Math.min(picture.naturalWidth, 1600);
+      const height = icon ? 192 : Math.round((picture.naturalHeight * width) / picture.naturalWidth);
+      const to = Object.assign(document.createElement('canvas'), { width, height }).getContext('2d', { willReadFrequently: true });
+      to.drawImage(picture, 0, 0, width, height);
+      wasm.give(url, width, height, new Uint8Array(to.getImageData(0, 0, width, height).data.buffer));
+    };
+    picture.src = url;
+  },
+  route(hash) {
+    history.pushState(null, '', hash ? `/#${hash}` : '/');
+    list(hash);
+  },
+  save(key, value) { try { localStorage.setItem(`suite.${key}`, value); } catch { /* not remembered */ } },
+  leave(url) { location.assign(url); },
+  shown(ground) {
+    document.documentElement.classList.add('drawn');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', ground);
+    canvas = document.querySelector('body > canvas');
+    canvas?.focus();
+  },
+};
+
+async function begin() {
+  // asked for once, the written pages stay for this visit, so their links keep working as written pages
+  try {
+    if (new URLSearchParams(location.search).has('plain')) sessionStorage.setItem('suite.plain', '1');
+    if (sessionStorage.getItem('suite.plain')) return;
+  } catch { if (location.search.includes('plain')) return; }
+  if (!document.createElement('canvas').getContext('webgl2')) return;
+  const [module, content] = await Promise.all([import('/wasm/site.js'), fetch('/content.json').then((r) => (r.ok ? r.text() : Promise.reject(new Error(r.status))))]);
+  await module.default();
+  wasm = module;
+  const about = location.pathname.startsWith('/about');
+  if (about) history.replaceState(null, '', '/#about');
+  addEventListener('popstate', () => { wasm.go(location.hash); list(location.hash); });
+  wasm.start(content, location.hash, kept('look'), kept('palette'));
+  list(location.hash);
+}
+if (document.readyState === 'loading') addEventListener('DOMContentLoaded', () => begin().catch(console.warn)); else begin().catch(console.warn);

@@ -21,6 +21,7 @@
 <link rel="prefetch" href="/about/">
 <link rel="preload" href="/assets/fonts/fraunces-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/assets/boot.js"></script>
+<script type="module" src="/assets/app.js"></script>
 <link rel="stylesheet" href="/vendor/turbothemes/base.css">
 <link rel="stylesheet" href="/assets/motion.css">
 <link rel="stylesheet" href="/assets/site.css">
@@ -71,18 +72,18 @@
         <p>12 apps and one toolkit. Pick one to jump to it.</p>
       </div>
       <ol class="index">
-        <li><a href="#turbosuite-app"><span class="n">01</span><span class="nm"><img src="/img/apps/turbosuite-app.png" width="32" height="32" alt="">TurboSuite app</span><span class="what">The hub: installs the apps, voice, Android Auto.</span><span class="meta"><b>App</b> · Android</span></a></li>
-        <li><a href="#turbomusic"><span class="n">02</span><span class="nm"><img src="/img/apps/turbomusic.png" width="32" height="32" alt="">TurboMusic</span><span class="what">Library manager that ranks tracks by head-to-head votes.</span><span class="meta"><b>App</b> · Web, Windows, Linux, Android</span></a></li>
-        <li><a href="#turbopantry"><span class="n">03</span><span class="nm"><img src="/img/apps/turbopantry.png" width="32" height="32" alt="">TurboPantry</span><span class="what">Recipe box, pantry and a shared shopping list.</span><span class="meta"><b>App</b> · Web, Android (early)</span></a></li>
-        <li><a href="#turbokeep"><span class="n">04</span><span class="nm"><img src="/img/apps/turbokeep.png" width="32" height="32" alt="">TurboKeep</span><span class="what">To-dos and notes, tags, import and export.</span><span class="meta"><b>App</b> · Web, Android</span></a></li>
-        <li><a href="#turbocut"><span class="n">05</span><span class="nm"><img src="/img/apps/turbocut.png" width="32" height="32" alt="">TurboCut</span><span class="what">Multi-track video editor with automatic captions.</span><span class="meta"><b>App</b> · Windows, Ubuntu, Android, Web</span></a></li>
-        <li><a href="#turbodocs"><span class="n">06</span><span class="nm"><img src="/img/apps/turbodocs.png" width="32" height="32" alt="">TurboDocs</span><span class="what">Docs, Sheets and Slides in one themed shell.</span><span class="meta"><b>App</b> · Linux, Windows</span></a></li>
-        <li><a href="#turbobudget"><span class="n">07</span><span class="nm"><img src="/img/apps/turbobudget.png" width="32" height="32" alt="">TurboBudget</span><span class="what">Accounts, subscriptions, debts and graphs, in the browser.</span><span class="meta"><b>App</b> · Browser</span></a></li>
-        <li><a href="#turbobox"><span class="n">08</span><span class="nm"><img src="/img/apps/turbobox.png" width="32" height="32" alt="">TurboBox</span><span class="what">Android app that keeps pinned web pages running with the screen off.</span><span class="meta"><b>App</b> · Android</span></a></li>
-        <li><a href="#turbomc-server"><span class="n">09</span><span class="nm"><img src="/img/apps/turbomc-server.png" width="32" height="32" alt="">TurboMC Server</span><span class="what">Desktop app for installing and running Minecraft servers.</span><span class="meta"><b>App</b> · Linux</span></a></li>
-        <li><a href="#turbochat"><span class="n">10</span><span class="nm"><img src="/img/apps/turbochat.png" width="32" height="32" alt="">TurboChat</span><span class="what">Self-hosted group messenger with search.</span><span class="meta"><b>App</b> · Web</span></a></li>
-        <li><a href="#turboviewer"><span class="n">11</span><span class="nm"><img src="/img/apps/turboviewer.png" width="32" height="32" alt="">TurboViewer</span><span class="what">YouTube history and stats, kept on your device.</span><span class="meta"><b>App</b> · Browser extension, Android</span></a></li>
-        <li><a href="#turboconfig-loader"><span class="n">12</span><span class="nm"><img src="/img/apps/turboconfig-loader.png" width="32" height="32" alt="">TurboConfig Loader</span><span class="what">Carries an OBS Studio setup between computers.</span><span class="meta"><b>App</b> · Linux, Windows, macOS</span></a></li>
+        <li><a href="#turbosuite-app"><span class="n">01</span><span class="nm"><img src="/img/apps/suite.svg" width="32" height="32" alt="">TurboSuite app</span><span class="what">The hub: installs the apps, voice, Android Auto.</span><span class="meta"><b>App</b> · Android</span></a></li>
+        <li><a href="#turbomusic"><span class="n">02</span><span class="nm"><img src="/img/apps/music.svg" width="32" height="32" alt="">TurboMusic</span><span class="what">Library manager that ranks tracks by head-to-head votes.</span><span class="meta"><b>App</b> · Web, Windows, Linux, Android</span></a></li>
+        <li><a href="#turbopantry"><span class="n">03</span><span class="nm"><img src="/img/apps/pantry.svg" width="32" height="32" alt="">TurboPantry</span><span class="what">Recipe box, pantry and a shared shopping list.</span><span class="meta"><b>App</b> · Web, Android (early)</span></a></li>
+        <li><a href="#turbokeep"><span class="n">04</span><span class="nm"><img src="/img/apps/keep.svg" width="32" height="32" alt="">TurboKeep</span><span class="what">To-dos and notes, tags, import and export.</span><span class="meta"><b>App</b> · Web, Android</span></a></li>
+        <li><a href="#turbocut"><span class="n">05</span><span class="nm"><img src="/img/apps/cut.svg" width="32" height="32" alt="">TurboCut</span><span class="what">Multi-track video editor with automatic captions.</span><span class="meta"><b>App</b> · Windows, Ubuntu, Android, Web</span></a></li>
+        <li><a href="#turbodocs"><span class="n">06</span><span class="nm"><img src="/img/apps/docs.svg" width="32" height="32" alt="">TurboDocs</span><span class="what">Docs, Sheets and Slides in one themed shell.</span><span class="meta"><b>App</b> · Linux, Windows</span></a></li>
+        <li><a href="#turbobudget"><span class="n">07</span><span class="nm"><img src="/img/apps/budget.svg" width="32" height="32" alt="">TurboBudget</span><span class="what">Accounts, subscriptions, debts and graphs, in the browser.</span><span class="meta"><b>App</b> · Browser</span></a></li>
+        <li><a href="#turbobox"><span class="n">08</span><span class="nm"><img src="/img/apps/box.svg" width="32" height="32" alt="">TurboBox</span><span class="what">Android app that keeps pinned web pages running with the screen off.</span><span class="meta"><b>App</b> · Android</span></a></li>
+        <li><a href="#turbomc-server"><span class="n">09</span><span class="nm"><img src="/img/apps/mc.svg" width="32" height="32" alt="">TurboMC Server</span><span class="what">Desktop app for installing and running Minecraft servers.</span><span class="meta"><b>App</b> · Linux</span></a></li>
+        <li><a href="#turbochat"><span class="n">10</span><span class="nm"><img src="/img/apps/chat.svg" width="32" height="32" alt="">TurboChat</span><span class="what">Self-hosted group messenger with search.</span><span class="meta"><b>App</b> · Web</span></a></li>
+        <li><a href="#turboviewer"><span class="n">11</span><span class="nm"><img src="/img/apps/viewer.svg" width="32" height="32" alt="">TurboViewer</span><span class="what">YouTube history and stats, kept on your device.</span><span class="meta"><b>App</b> · Browser extension, Android</span></a></li>
+        <li><a href="#turboconfig-loader"><span class="n">12</span><span class="nm"><img src="/img/apps/config.svg" width="32" height="32" alt="">TurboConfig Loader</span><span class="what">Carries an OBS Studio setup between computers.</span><span class="meta"><b>App</b> · Linux, Windows, macOS</span></a></li>
         <li><a href="#turboui"><span class="n">13</span><span class="nm"><span class="ui-tile" style="--app:#e8571f;width:1.9rem;height:1.9rem;font-size:.7rem" aria-hidden="true">UI</span>TurboUI</span><span class="what">Rust toolkit that lays a screen out once and draws it natively.</span><span class="meta"><b>Toolkit</b> · Rust</span></a></li>
       </ol>
     </div>
@@ -90,14 +91,14 @@
 
   <div id="app-list">
 
-  <section class="app reveal" id="turbosuite-app" style="--app:#e5484d" aria-labelledby="turbosuite-app-h">
+  <section class="app reveal" id="turbosuite-app" style="--app:#e0211b" aria-labelledby="turbosuite-app-h">
     <div class="wrap app-grid">
-      <div class="rail"><span class="num" aria-hidden="true">01</span><img src="/img/apps/turbosuite-app.png" width="64" height="64" alt=""><dl><div><dt>Kind</dt><dd>App</dd></div><div><dt>Status</dt><dd>New. Speech and the car screen are still being tried out in real use.</dd></div><div><dt>Licence</dt><dd>PolyForm Noncommercial</dd></div></dl></div>
+      <div class="rail"><span class="num" aria-hidden="true">01</span><img src="/img/apps/suite.svg" width="64" height="64" alt=""><dl><div><dt>Kind</dt><dd>App</dd></div><div><dt>Status</dt><dd>New. Speech and the car screen are still being tried out in real use.</dd></div><div><dt>Licence</dt><dd>PolyForm Noncommercial</dd></div></dl></div>
       <div class="app-main">
         <h2 id="turbosuite-app-h">TurboSuite app</h2>
         <p class="tag">One Android app for the whole suite, by voice and in the car.</p>
         <p class="body">It installs and updates the other apps, and lets you use the ones you connect by saying “Hey Turbo”. In Android Auto it appears as TurboDroid Auto.</p>
-        <dl class="facts"><div><dt>Voice</dt><dd>Speech is recognised on the phone itself; no sound leaves it.</dd></div><div><dt>Your say</dt><dd>An app is only used after you connect it.</dd></div><div><dt>In the car</dt><dd>TurboDroid Auto is a media app with a talk button that shows what TurboMusic plays.</dd></div><div><dt>Gemini</dt><dd>Optional, with your own key, for what no app can answer. It only looks into an app you allow.</dd></div></dl>
+        <dl class="facts"><div><dt>Voice</dt><dd>Speech is recognised on the phone itself; no sound leaves it.</dd></div><div><dt>Your say</dt><dd>An app is only used after you connect it.</dd></div><div><dt>In the car</dt><dd>TurboDroid Auto is a media app with a talk button that shows what TurboMusic plays.</dd></div><div><dt>Languages</dt><dd>English, German, Spanish, French and Italian, each a download.</dd></div><div><dt>Gemini</dt><dd>Optional, with your own key, for what no app can answer. It only looks into an app you allow.</dd></div></dl>
         <p class="runs-on">Runs on: <b>Android 10 or newer</b> · <b>Android Auto</b></p>
         <div class="links"><a class="btn btn-accent" href="https://github.com/TurboNZL/turbosuite-app/releases">Get it</a><a class="textlink" href="https://github.com/TurboNZL/turbosuite-app">Source</a></div>
         
@@ -106,9 +107,9 @@
     </div>
   </section>
 
-  <section class="app reveal" id="turbomusic" style="--app:#a855f7" aria-labelledby="turbomusic-h">
+  <section class="app reveal" id="turbomusic" style="--app:#9b51f5" aria-labelledby="turbomusic-h">
     <div class="wrap app-grid">
-      <div class="rail"><span class="num" aria-hidden="true">02</span><img src="/img/apps/turbomusic.png" width="64" height="64" alt=""><dl><div><dt>Kind</dt><dd>App</dd></div><div><dt>Status</dt><dd>Feature complete and in daily use, says its README.</dd></div><div><dt>Licence</dt><dd>PolyForm Noncommercial</dd></div></dl></div>
+      <div class="rail"><span class="num" aria-hidden="true">02</span><img src="/img/apps/music.svg" width="64" height="64" alt=""><dl><div><dt>Kind</dt><dd>App</dd></div><div><dt>Status</dt><dd>Feature complete and in daily use, says its README.</dd></div><div><dt>Licence</dt><dd>PolyForm Noncommercial</dd></div></dl></div>
       <div class="app-main">
         <h2 id="turbomusic-h">TurboMusic</h2>
         <p class="tag">Rank your music by asking one question: which is better?</p>
@@ -122,9 +123,9 @@
     </div>
   </section>
 
-  <section class="app reveal" id="turbopantry" style="--app:#3ddc97" aria-labelledby="turbopantry-h">
+  <section class="app reveal" id="turbopantry" style="--app:#2fc08c" aria-labelledby="turbopantry-h">
     <div class="wrap app-grid">
-      <div class="rail"><span class="num" aria-hidden="true">03</span><img src="/img/apps/turbopantry.png" width="64" height="64" alt=""><dl><div><dt>Kind</dt><dd>App</dd></div><div><dt>Status</dt><dd>The web app is the main thing; the Android build is early.</dd></div><div><dt>Licence</dt><dd>PolyForm Noncommercial</dd></div></dl></div>
+      <div class="rail"><span class="num" aria-hidden="true">03</span><img src="/img/apps/pantry.svg" width="64" height="64" alt=""><dl><div><dt>Kind</dt><dd>App</dd></div><div><dt>Status</dt><dd>The web app is the main thing; the Android build is early.</dd></div><div><dt>Licence</dt><dd>PolyForm Noncommercial</dd></div></dl></div>
       <div class="app-main">
         <h2 id="turbopantry-h">TurboPantry</h2>
         <p class="tag">A recipe box, a pantry and a shopping list that stays in sync.</p>
@@ -138,14 +139,14 @@
     </div>
   </section>
 
-  <section class="app reveal" id="turbokeep" style="--app:#ffb020" aria-labelledby="turbokeep-h">
+  <section class="app reveal" id="turbokeep" style="--app:#f2b32c" aria-labelledby="turbokeep-h">
     <div class="wrap app-grid">
-      <div class="rail"><span class="num" aria-hidden="true">04</span><img src="/img/apps/turbokeep.png" width="64" height="64" alt=""><dl><div><dt>Kind</dt><dd>App</dd></div><div><dt>Status</dt><dd>Web and server first; the Android app is early.</dd></div><div><dt>Licence</dt><dd>PolyForm Noncommercial</dd></div></dl></div>
+      <div class="rail"><span class="num" aria-hidden="true">04</span><img src="/img/apps/keep.svg" width="64" height="64" alt=""><dl><div><dt>Kind</dt><dd>App</dd></div><div><dt>Status</dt><dd>In use; every release carries the Android app.</dd></div><div><dt>Licence</dt><dd>PolyForm Noncommercial</dd></div></dl></div>
       <div class="app-main">
         <h2 id="turbokeep-h">TurboKeep</h2>
         <p class="tag">To-dos and notes in one small app.</p>
         <p class="body">There is one kind of thing: you type something and it is on your list. Tick it to finish it, or send it to tags to keep it.</p>
-        <dl class="facts"><div><dt>Tags</dt><dd>With emoji and colour that tint the items, nested, and an optional wall of cards.</dd></div><div><dt>Careful</dt><dd>Warns instead of overwriting when the same item changed on another device.</dd></div><div><dt>Leaving</dt><dd>Imports and exports Standard Notes, Vikunja and its own backup, so you can go at any time.</dd></div><div><dt>Android</dt><dd>An app with a home-screen widget, quick add and a share target.</dd></div></dl>
+        <dl class="facts"><div><dt>Tags</dt><dd>With emoji and colour that tint the items, nested, and an optional wall of cards.</dd></div><div><dt>Careful</dt><dd>Warns instead of overwriting when the same item changed on another device.</dd></div><div><dt>Leaving</dt><dd>Imports and exports Standard Notes, Vikunja and its own backup, so you can go at any time.</dd></div><div><dt>Android</dt><dd>An app with a home-screen widget, quick add, a share target and pairing by code.</dd></div></dl>
         <p class="runs-on">Runs on: <b>Web</b> · <b>Android</b> · <b>self-hosted server</b></p>
         <div class="links"><a class="btn btn-accent" href="https://github.com/TurboNZL/turbokeep/releases">Get it</a><a class="textlink" href="https://github.com/TurboNZL/turbokeep">Source</a></div>
         
@@ -154,9 +155,9 @@
     </div>
   </section>
 
-  <section class="app reveal" id="turbocut" style="--app:#14c8d8" aria-labelledby="turbocut-h">
+  <section class="app reveal" id="turbocut" style="--app:#2f9bf0" aria-labelledby="turbocut-h">
     <div class="wrap app-grid">
-      <div class="rail"><span class="num" aria-hidden="true">05</span><img src="/img/apps/turbocut.png" width="64" height="64" alt=""><dl><div><dt>Kind</dt><dd>App</dd></div><div><dt>Status</dt><dd>Builds for each platform; every push publishes a release.</dd></div><div><dt>Licence</dt><dd>PolyForm Noncommercial</dd></div></dl></div>
+      <div class="rail"><span class="num" aria-hidden="true">05</span><img src="/img/apps/cut.svg" width="64" height="64" alt=""><dl><div><dt>Kind</dt><dd>App</dd></div><div><dt>Status</dt><dd>Builds for each platform; every push publishes a release.</dd></div><div><dt>Licence</dt><dd>PolyForm Noncommercial</dd></div></dl></div>
       <div class="app-main">
         <h2 id="turbocut-h">TurboCut</h2>
         <p class="tag">A lightweight video editor for short vertical clips.</p>
@@ -170,9 +171,9 @@
     </div>
   </section>
 
-  <section class="app reveal" id="turbodocs" style="--app:#1fc8a9" aria-labelledby="turbodocs-h">
+  <section class="app reveal" id="turbodocs" style="--app:#19b3ae" aria-labelledby="turbodocs-h">
     <div class="wrap app-grid">
-      <div class="rail"><span class="num" aria-hidden="true">06</span><img src="/img/apps/turbodocs.png" width="64" height="64" alt=""><dl><div><dt>Kind</dt><dd>App</dd></div><div><dt>Status</dt><dd>All three apps open, edit and save.</dd></div><div><dt>Licence</dt><dd>MIT</dd></div></dl></div>
+      <div class="rail"><span class="num" aria-hidden="true">06</span><img src="/img/apps/docs.svg" width="64" height="64" alt=""><dl><div><dt>Kind</dt><dd>App</dd></div><div><dt>Status</dt><dd>All three apps open, edit and save.</dd></div><div><dt>Licence</dt><dd>MIT</dd></div></dl></div>
       <div class="app-main">
         <h2 id="turbodocs-h">TurboDocs</h2>
         <p class="tag">Documents, spreadsheets and presentations as small apps in one shell.</p>
@@ -186,9 +187,9 @@
     </div>
   </section>
 
-  <section class="app reveal" id="turbobudget" style="--app:#1068f4" aria-labelledby="turbobudget-h">
+  <section class="app reveal" id="turbobudget" style="--app:#4f6df5" aria-labelledby="turbobudget-h">
     <div class="wrap app-grid">
-      <div class="rail"><span class="num" aria-hidden="true">07</span><img src="/img/apps/turbobudget.png" width="64" height="64" alt=""><dl><div><dt>Kind</dt><dd>App</dd></div><div><dt>Status</dt><dd>Runs entirely in the browser.</dd></div><div><dt>Licence</dt><dd>MIT</dd></div></dl></div>
+      <div class="rail"><span class="num" aria-hidden="true">07</span><img src="/img/apps/budget.svg" width="64" height="64" alt=""><dl><div><dt>Kind</dt><dd>App</dd></div><div><dt>Status</dt><dd>Runs entirely in the browser.</dd></div><div><dt>Licence</dt><dd>MIT</dd></div></dl></div>
       <div class="app-main">
         <h2 id="turbobudget-h">TurboBudget</h2>
         <p class="tag">A budget that runs entirely in your browser.</p>
@@ -202,9 +203,9 @@
     </div>
   </section>
 
-  <section class="app reveal" id="turbobox" style="--app:#a6e22e" aria-labelledby="turbobox-h">
+  <section class="app reveal" id="turbobox" style="--app:#76bf3f" aria-labelledby="turbobox-h">
     <div class="wrap app-grid">
-      <div class="rail"><span class="num" aria-hidden="true">08</span><img src="/img/apps/turbobox.png" width="64" height="64" alt=""><dl><div><dt>Kind</dt><dd>App</dd></div><div><dt>Status</dt><dd>Early. Its README says it was checked off a phone and may need fixes on a real device.</dd></div><div><dt>Licence</dt><dd>MIT</dd></div></dl></div>
+      <div class="rail"><span class="num" aria-hidden="true">08</span><img src="/img/apps/box.svg" width="64" height="64" alt=""><dl><div><dt>Kind</dt><dd>App</dd></div><div><dt>Status</dt><dd>Early. Its README says it was checked off a phone and may need fixes on a real device.</dd></div><div><dt>Licence</dt><dd>MIT</dd></div></dl></div>
       <div class="app-main">
         <h2 id="turbobox-h">TurboBox</h2>
         <p class="tag">Keeps your web pages running in the background.</p>
@@ -218,9 +219,9 @@
     </div>
   </section>
 
-  <section class="app reveal" id="turbomc-server" style="--app:#4a78c9" aria-labelledby="turbomc-server-h">
+  <section class="app reveal" id="turbomc-server" style="--app:#b0784a" aria-labelledby="turbomc-server-h">
     <div class="wrap app-grid">
-      <div class="rail"><span class="num" aria-hidden="true">09</span><img src="/img/apps/turbomc-server.png" width="64" height="64" alt=""><dl><div><dt>Kind</dt><dd>App</dd></div><div><dt>Status</dt><dd>Early development. The Linux package is built by an untested CI job.</dd></div><div><dt>Licence</dt><dd>GPL-3.0 (a fork of Prism Launcher)</dd></div></dl></div>
+      <div class="rail"><span class="num" aria-hidden="true">09</span><img src="/img/apps/mc.svg" width="64" height="64" alt=""><dl><div><dt>Kind</dt><dd>App</dd></div><div><dt>Status</dt><dd>Early development. The Linux package is built by an untested CI job.</dd></div><div><dt>Licence</dt><dd>GPL-3.0 (a fork of Prism Launcher)</dd></div></dl></div>
       <div class="app-main">
         <h2 id="turbomc-server-h">TurboMC Server</h2>
         <p class="tag">Run, update and manage your Minecraft servers from one familiar window.</p>
@@ -234,9 +235,9 @@
     </div>
   </section>
 
-  <section class="app reveal" id="turbochat" style="--app:#5b8cff" aria-labelledby="turbochat-h">
+  <section class="app reveal" id="turbochat" style="--app:#7f8cff" aria-labelledby="turbochat-h">
     <div class="wrap app-grid">
-      <div class="rail"><span class="num" aria-hidden="true">10</span><img src="/img/apps/turbochat.png" width="64" height="64" alt=""><dl><div><dt>Kind</dt><dd>App</dd></div><div><dt>Status</dt><dd>Releases are published; there are no native clients.</dd></div><div><dt>Licence</dt><dd>MIT</dd></div></dl></div>
+      <div class="rail"><span class="num" aria-hidden="true">10</span><img src="/img/apps/chat.svg" width="64" height="64" alt=""><dl><div><dt>Kind</dt><dd>App</dd></div><div><dt>Status</dt><dd>Releases are published; there are no native clients.</dd></div><div><dt>Licence</dt><dd>MIT</dd></div></dl></div>
       <div class="app-main">
         <h2 id="turbochat-h">TurboChat</h2>
         <p class="tag">A small, self-hosted group messenger.</p>
@@ -250,9 +251,9 @@
     </div>
   </section>
 
-  <section class="app reveal" id="turboviewer" style="--app:#ff5c7a" aria-labelledby="turboviewer-h">
+  <section class="app reveal" id="turboviewer" style="--app:#f0479c" aria-labelledby="turboviewer-h">
     <div class="wrap app-grid">
-      <div class="rail"><span class="num" aria-hidden="true">11</span><img src="/img/apps/turboviewer.png" width="64" height="64" alt=""><dl><div><dt>Kind</dt><dd>App</dd></div><div><dt>Status</dt><dd>Released often. Firefox is not supported.</dd></div><div><dt>Licence</dt><dd>PolyForm Noncommercial</dd></div></dl></div>
+      <div class="rail"><span class="num" aria-hidden="true">11</span><img src="/img/apps/viewer.svg" width="64" height="64" alt=""><dl><div><dt>Kind</dt><dd>App</dd></div><div><dt>Status</dt><dd>Released often. Firefox is not supported.</dd></div><div><dt>Licence</dt><dd>PolyForm Noncommercial</dd></div></dl></div>
       <div class="app-main">
         <h2 id="turboviewer-h">TurboViewer</h2>
         <p class="tag">Your YouTube history and stats, kept on your own device.</p>
@@ -266,9 +267,9 @@
     </div>
   </section>
 
-  <section class="app reveal" id="turboconfig-loader" style="--app:#f5c542" aria-labelledby="turboconfig-loader-h">
+  <section class="app reveal" id="turboconfig-loader" style="--app:#48b978" aria-labelledby="turboconfig-loader-h">
     <div class="wrap app-grid">
-      <div class="rail"><span class="num" aria-hidden="true">12</span><img src="/img/apps/turboconfig-loader.png" width="64" height="64" alt=""><dl><div><dt>Kind</dt><dd>App</dd></div><div><dt>Status</dt><dd>Usable, not yet proven on every system, says its README.</dd></div><div><dt>Licence</dt><dd>PolyForm Noncommercial</dd></div></dl></div>
+      <div class="rail"><span class="num" aria-hidden="true">12</span><img src="/img/apps/config.svg" width="64" height="64" alt=""><dl><div><dt>Kind</dt><dd>App</dd></div><div><dt>Status</dt><dd>Usable, not yet proven on every system, says its README.</dd></div><div><dt>Licence</dt><dd>PolyForm Noncommercial</dd></div></dl></div>
       <div class="app-main">
         <h2 id="turboconfig-loader-h">TurboConfig Loader</h2>
         <p class="tag">Move a whole OBS Studio setup between computers as one file.</p>
@@ -326,7 +327,7 @@
       <div class="cols">
         <div><span class="kicker-n">01</span><h3>Themes, layouts, motion</h3><p>One theme package, one set of hook classes, one motion language: new things arrive, a replaced list swaps, a panel slides in, a window pops.</p></div>
         <div><span class="kicker-n">02</span><h3>Releases that update themselves</h3><p>Every merge to <code>main</code> becomes a release, numbered by year, month and a counter (like <code>v2026.10.3</code>), and the installed apps update themselves from it.</p></div>
-        <div><span class="kicker-n">03</span><h3>A logo you can tell apart</h3><p>The engine mark is the same everywhere; each app adds its own emblem in its own colour.</p><div class="logo-family"><img src="/img/apps/turbosuite-app.png" width="38" height="38" alt="" loading="lazy"><img src="/img/apps/turbomusic.png" width="38" height="38" alt="" loading="lazy"><img src="/img/apps/turbopantry.png" width="38" height="38" alt="" loading="lazy"><img src="/img/apps/turbokeep.png" width="38" height="38" alt="" loading="lazy"><img src="/img/apps/turbocut.png" width="38" height="38" alt="" loading="lazy"><img src="/img/apps/turbodocs.png" width="38" height="38" alt="" loading="lazy"><img src="/img/apps/turbobudget.png" width="38" height="38" alt="" loading="lazy"><img src="/img/apps/turbobox.png" width="38" height="38" alt="" loading="lazy"><img src="/img/apps/turbomc-server.png" width="38" height="38" alt="" loading="lazy"><img src="/img/apps/turbochat.png" width="38" height="38" alt="" loading="lazy"><img src="/img/apps/turboviewer.png" width="38" height="38" alt="" loading="lazy"><img src="/img/apps/turboconfig-loader.png" width="38" height="38" alt="" loading="lazy"></div></div>
+        <div><span class="kicker-n">03</span><h3>A logo you can tell apart</h3><p>One shape for all of them, a turbocharger’s housing; each app puts its own mark inside it, in its own colour.</p><div class="logo-family"><img src="/img/apps/suite.svg" width="38" height="38" alt="" loading="lazy"><img src="/img/apps/music.svg" width="38" height="38" alt="" loading="lazy"><img src="/img/apps/pantry.svg" width="38" height="38" alt="" loading="lazy"><img src="/img/apps/keep.svg" width="38" height="38" alt="" loading="lazy"><img src="/img/apps/cut.svg" width="38" height="38" alt="" loading="lazy"><img src="/img/apps/docs.svg" width="38" height="38" alt="" loading="lazy"><img src="/img/apps/budget.svg" width="38" height="38" alt="" loading="lazy"><img src="/img/apps/box.svg" width="38" height="38" alt="" loading="lazy"><img src="/img/apps/mc.svg" width="38" height="38" alt="" loading="lazy"><img src="/img/apps/chat.svg" width="38" height="38" alt="" loading="lazy"><img src="/img/apps/viewer.svg" width="38" height="38" alt="" loading="lazy"><img src="/img/apps/config.svg" width="38" height="38" alt="" loading="lazy"></div></div>
       </div>
     </div>
   </section>
@@ -377,7 +378,7 @@
     <div>
       <h2>Licences, privacy</h2>
       <p>Licences differ by app: PolyForm Noncommercial or MIT, and GPL-3.0 for TurboMC Server. <a href="/about/">Which is which</a>.</p>
-      <p>This site loads no third-party scripts, fonts or trackers.</p>
+      <p>This site loads no third-party scripts, fonts or trackers. Screenshots may come from the apps’ own repositories on GitHub.</p>
     </div>
   </div>
 </footer>
