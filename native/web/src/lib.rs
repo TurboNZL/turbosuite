@@ -42,6 +42,8 @@ struct Outside {
     pictures: HashMap<String, (egui::ColorImage, bool)>,
     asked: HashSet<String>,
     shots: HashMap<String, Vec<ShotOf>>,
+    /// pictures that turned out higher than wide: a phone's screen, shown narrow and whole
+    tall: std::collections::HashSet<String>,
     hash: Option<String>,
     ctx: Option<egui::Context>,
 }
@@ -54,7 +56,7 @@ fn wake() { if let Some(c) = OUT.with_borrow(|o| o.ctx.clone()) { c.request_repa
 pub fn give(url: &str, width: usize, height: usize, rgba: &[u8]) {
     if width * height * 4 != rgba.len() { return; }
     let picture = egui::ColorImage::from_rgba_unmultiplied([width, height], rgba);
-    OUT.with_borrow_mut(|o| o.pictures.insert(url.into(), (picture, false)));
+    OUT.with_borrow_mut(|o| { if height > width { o.tall.insert(url.into()); } o.pictures.insert(url.into(), (picture, false)); });
     wake();
 }
 
@@ -166,7 +168,7 @@ impl Site {
         ];
         let shots = OUT.with_borrow(|o| o.shots.get(&a.id).cloned()).unwrap_or_else(|| a.shots.clone());
         if !shots.is_empty() {
-            let parts = shots.iter().flat_map(|s| [Part::Picture(Picture { url: s.url.clone(), name: s.caption.clone(), ..Picture::default() }), quiet(&*s.caption)]).collect();
+            let parts = shots.iter().flat_map(|s| [Part::Picture(Picture { url: s.url.clone(), name: s.caption.clone(), shape: if OUT.with_borrow(|o| o.tall.contains(&s.url)) { Cut::Tall } else { Cut::Usual }, ..Picture::default() }), quiet(&*s.caption)]).collect();
             sections.push(wide(card("shots", "Screenshots", parts)));
         }
         sections.push(section("facts", "What it does", Set::Lines, a.facts.iter().map(|(t, d)| Line { id: t.clone(), title: t.clone(), note: d.clone(), long: true, ..Line::default() }.into()).collect()));

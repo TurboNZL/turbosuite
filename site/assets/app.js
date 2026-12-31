@@ -24,10 +24,13 @@ window.site = {
     picture.crossOrigin = 'anonymous';
     picture.onload = () => {
       const icon = url.endsWith('.svg');
-      const width = icon ? 192 : Math.min(picture.naturalWidth, 1600);
-      const height = icon ? 192 : Math.round((picture.naturalHeight * width) / picture.naturalWidth);
+      // a phone's screen is shown narrow and whole: centred in a 9:16 frame, which the painter would otherwise cut it to
+      const tall = !icon && picture.naturalHeight > picture.naturalWidth * 1.2;
+      const drawnWide = icon ? 192 : Math.min(picture.naturalWidth, tall ? 520 : 1600);
+      const height = icon ? 192 : Math.round((picture.naturalHeight * drawnWide) / picture.naturalWidth);
+      const width = tall ? Math.max(drawnWide, Math.round((height * 9) / 16)) : drawnWide;
       const to = Object.assign(document.createElement('canvas'), { width, height }).getContext('2d', { willReadFrequently: true });
-      to.drawImage(picture, 0, 0, width, height);
+      to.drawImage(picture, (width - drawnWide) / 2, 0, drawnWide, height);
       wasm.give(url, width, height, new Uint8Array(to.getImageData(0, 0, width, height).data.buffer));
     };
     picture.src = url;
