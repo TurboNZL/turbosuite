@@ -2,9 +2,17 @@
 // Writes site/index.html and site/about/index.html from the data below. The output is committed (Cloudflare Pages serves site/ as it is, no build step);
 // run this after changing the copy or the list of screenshots:  node scripts/make-pages.mjs
 // Every screenshot exists twice, <name>-dark.webp and <name>-light.webp (tools/screenshots), and the page shows the one that matches the current look.
-import { writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { writeFileSync, mkdirSync, existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+
+// what the drawn site is made of, as one short word (scripts/check-site.mjs works it out the same way)
+function stamp() {
+  const hash = createHash('sha256');
+  for (const f of ['assets/app.js', 'wasm/site.js', 'wasm/site_bg.wasm']) hash.update(readFileSync(new URL(`../site/${f}`, import.meta.url)));
+  return hash.digest('hex').slice(0, 10);
+}
 
 const site = join(dirname(fileURLToPath(import.meta.url)), '..', 'site');
 const GH = 'https://github.com/TurboNZL';
@@ -183,7 +191,7 @@ const head = (title, desc, path, extra = '') => `<!doctype html>
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 ${extra}<script src="/assets/boot.js"></script>
-<script type="module" src="/assets/app.js"></script>
+<script type="module" src="/assets/app.js?v=${stamp()}"></script>
 <link rel="stylesheet" href="/vendor/turbothemes/base.css">
 <link rel="stylesheet" href="/assets/motion.css">
 <link rel="stylesheet" href="/assets/site.css">

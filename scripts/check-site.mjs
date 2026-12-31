@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { createHash } from 'node:crypto';
 // Serves site/ and checks it in a real Chromium at desktop, tablet and phone widths. Fails on:
 //   a request to any host but this one, a failed request, a console error or page error, a broken image,
 //   sideways scrolling, a missing alt/width/height on an <img>, an engine that did not start, a local link that points nowhere,
@@ -263,6 +264,9 @@ await browser.close();
   if (!/vibecoded/i.test(content.notice) || !content.about.some((n) => /vibecoded/i.test(n.text))) bad('drawn', 'content.json must say the apps are vibecoded');
   for (const a of content.apps) if (a.icon) await stat(join(root, a.icon)).catch(() => bad('drawn', `${a.id}: no icon at ${a.icon}`));
   const gl = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ['--use-angle=swiftshader', '--use-gl=angle', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const hash = createHash('sha256');
+  for (const f of ['assets/app.js', 'wasm/site.js', 'wasm/site_bg.wasm']) hash.update(await readFile(join(root, f)));
+  if (!(await readFile(join(root, 'index.html'), 'utf8')).includes(`/assets/app.js?v=${hash.digest('hex').slice(0, 10)}`)) bad('drawn', 'the pages name an older build: run node scripts/make-pages.mjs');
   const png = await readFile(join(root, 'icon-192.png'));
   for (const [name, width, height] of [['desktop', 1440, 900], ['phone', 390, 844]]) {
     const page = await (await gl.newContext({ viewport: { width, height } })).newPage();

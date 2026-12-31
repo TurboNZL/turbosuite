@@ -3,6 +3,8 @@
 const RAW = 'https://raw.githubusercontent.com/TurboNZL';
 const kept = (k) => { try { return localStorage.getItem(`suite.${k}`) || ''; } catch { return ''; } };
 let wasm, canvas;
+// make-pages stamps the address of this file with what the drawn site is made of, so no cache mixes an old part with a new one
+const stamp = new URL(import.meta.url).search;
 const asked = new Set();
 
 /** An app's repository may say which screenshots to show: docs/screenshots/site.json, [{"file": "home.png", "caption": "…"}]. */
@@ -56,8 +58,8 @@ async function begin() {
     if (sessionStorage.getItem('suite.plain')) return;
   } catch { if (location.search.includes('plain')) return; }
   if (!document.createElement('canvas').getContext('webgl2')) return;
-  const [module, content] = await Promise.all([import('/wasm/site.js'), fetch('/content.json').then((r) => (r.ok ? r.text() : Promise.reject(new Error(r.status))))]);
-  await module.default();
+  const [module, content] = await Promise.all([import(`/wasm/site.js${stamp}`), fetch('/content.json').then((r) => (r.ok ? r.text() : Promise.reject(new Error(r.status))))]);
+  await module.default({ module_or_path: `/wasm/site_bg.wasm${stamp}` });
   wasm = module;
   const about = location.pathname.startsWith('/about');
   if (about) history.replaceState(null, '', '/#about');
