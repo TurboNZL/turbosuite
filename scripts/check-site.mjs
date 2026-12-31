@@ -250,7 +250,7 @@ for (const [pname, path] of PAGES) {
       if (/^(https?:|mailto:|data:)/.test(u)) continue;
       const [file, hash] = u.split('#');
       if (!file) { if (!ids.has(hash)) bad(`links ${f}`, `no element with id #${hash}`); continue; }
-      const target = file.endsWith('/') ? file + 'index.html' : file;
+      const bare = file.split('?')[0], target = bare.endsWith('/') ? bare + 'index.html' : bare;
       try { await stat(join(root, target)); } catch { bad(`links ${f}`, `missing file ${u}`); }
     }
   }
