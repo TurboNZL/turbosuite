@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 // what the drawn site is made of, as one short word (scripts/check-site.mjs works it out the same way)
 function stamp() {
   const hash = createHash('sha256');
-  for (const f of ['assets/app.js', 'wasm/site.js', 'wasm/site_bg.wasm']) hash.update(readFileSync(new URL(`../site/${f}`, import.meta.url)));
+  for (const f of ['assets/app.js', 'assets/boot.js', 'assets/site.css', 'wasm/site.js', 'wasm/site_bg.wasm']) hash.update(readFileSync(new URL(`../site/${f}`, import.meta.url)));
   return hash.digest('hex').slice(0, 10);
 }
 
@@ -162,8 +162,8 @@ const page = (title, body) => `<!doctype html>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="/icon-192.png">
-<script src="/assets/boot.js"></script>
-<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/boot.js?v=${stamp()}"></script>
+<link rel="stylesheet" href="/assets/site.css?v=${stamp()}">
 <script type="module" src="/assets/app.js?v=${stamp()}"></script>
 </head>
 <body>
