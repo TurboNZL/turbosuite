@@ -27,6 +27,14 @@ window.site = {
     picture.onload = () => {
       // a card shows the icon smaller, on a wide plate of the icon's own ground colour
       const card = url.endsWith('#card');
+      // a screenshot standing for an app on its card: the top of it, filling the plate
+      if (url.endsWith('#main')) {
+        const to = Object.assign(document.createElement('canvas'), { width: 640, height: 360 }).getContext('2d', { willReadFrequently: true });
+        const scale = Math.max(640 / picture.naturalWidth, 360 / picture.naturalHeight);
+        to.drawImage(picture, (640 - picture.naturalWidth * scale) / 2, 0, picture.naturalWidth * scale, picture.naturalHeight * scale);
+        wasm.give(url, 640, 360, new Uint8Array(to.getImageData(0, 0, 640, 360).data.buffer));
+        return;
+      }
       const icon = card || url.endsWith('.svg');
       // a phone's screen is shown narrow and whole: centred in a 9:16 frame, which the painter would otherwise cut it to
       const tall = !icon && picture.naturalHeight > picture.naturalWidth * 1.2;
@@ -70,7 +78,7 @@ async function begin() {
   } catch { if (location.search.includes('plain')) return; }
   if (!document.createElement('canvas').getContext('webgl2')) return;
   document.documentElement.classList.add('drawing');
-  const [module, content] = await Promise.all([import(`/wasm/site.js${stamp}`), fetch('/content.json').then((r) => (r.ok ? r.text() : Promise.reject(new Error(r.status))))]);
+  const [module, content] = await Promise.all([import(`/wasm/site.js${stamp}`), fetch('/content.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.text() : Promise.reject(new Error(r.status))))]);
   await module.default({ module_or_path: `/wasm/site_bg.wasm${stamp}` });
   wasm = module;
   const about = location.pathname.startsWith('/about');
@@ -78,5 +86,7 @@ async function begin() {
   addEventListener('popstate', () => { wasm.go(location.hash); list(location.hash); });
   wasm.start(content, location.hash, kept('look'), kept('palette'));
   list(location.hash);
+  // the cards show each app's first screenshot, so every repository is asked once
+  for (const a of JSON.parse(content).apps) list(`#app/${a.id}`);
 }
 if (document.readyState === 'loading') addEventListener('DOMContentLoaded', () => begin().catch(gaveUp)); else begin().catch(gaveUp);

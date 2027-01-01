@@ -19,12 +19,12 @@ const GH = 'https://github.com/TurboNZL';
 
 // shots: [file, tab label, caption, width, height]; phones: [file, caption]
 const apps = [
-  { id: 'turbosuite-app', plat: 'Android', name: 'TurboSuite app', color: '#e0211b', kind: 'App', icon: 'suite',
-    tag: 'One Android app for the whole suite, by voice and in the car.',
-    body: 'It installs and updates the other apps, and lets you use the ones you connect by saying “Hey Turbo”. In Android Auto it appears as TurboDroid Auto.',
+  { id: 'turbosuite-app', plat: 'Android, Linux', name: 'TurboSuite app', color: '#e0211b', kind: 'App', icon: 'suite',
+    tag: 'One app for the whole suite, by voice.',
+    body: 'On Android it installs and updates the other apps, and lets you use the ones you connect by saying “Hey Turbo”. An optional add-on, TurboDroid Auto, puts it in the car. On a Linux computer you can talk or type to it.',
     facts: [['Voice', 'Speech is recognised on the phone itself; no sound leaves it.'], ['Your say', 'An app is only used after you connect it.'], ['In the car', 'TurboDroid Auto is a media app with a talk button that shows what TurboMusic plays.'], ['Languages', 'English, German, Spanish, French and Italian, each a download.'], ['Gemini', 'Optional, with your own key, for what no app can answer. It only looks into an app you allow.']],
-    runs: ['Android 10 or newer', 'Android Auto'], status: 'New. Speech and the car screen are still being tried out in real use.', licence: 'PolyForm Noncommercial',
-    where: 'An Android app', port: 'none', blurb: 'The hub: installs the apps, voice, Android Auto.',
+    runs: ['Android 10 or newer', 'Android Auto (add-on)', 'Linux'], status: 'New. Speech and the car screen are still being tried out in real use.', licence: 'PolyForm Noncommercial',
+    where: 'An Android app and a Linux desktop app', port: 'none', blurb: 'The hub: voice, installing the apps, the car.',
     links: [['Get it', 'turbosuite-app/releases', true], ['Source', 'turbosuite-app']], },
   { id: 'turbomusic', plat: 'Web, Windows, Linux, Android', name: 'TurboMusic', color: '#9b51f5', kind: 'App', icon: 'music',
     tag: 'Rank your music by asking one question: which is better?',
@@ -113,14 +113,6 @@ const apps = [
     runs: ['Linux', 'Windows', 'macOS (unsigned)'], status: 'Usable, not yet proven on every system, says its README.', licence: 'PolyForm Noncommercial',
     where: 'A desktop app for Linux, Windows and macOS', port: 'none', blurb: 'Carries an OBS Studio setup between computers.',
     links: [['Get it', 'turboconfig-loader/releases', true], ['Source', 'turboconfig-loader']], },
-  { id: 'turboui', plat: 'Rust', name: 'TurboUI', color: '#e8571f', kind: 'Toolkit', icon: null, tile: 'UI',
-    tag: 'One way to describe a screen, drawn natively on each platform.',
-    body: 'Not an app: a toolkit. A screen is written once, in Rust, from plain building blocks (boxes, text) and named theme tokens. TurboUI works out where everything goes, and a thin backend per platform draws the result. TurboMC Server is its first user.',
-    facts: [['Themes', 'Palettes are generated from the engine’s real colour themes, with a flat style and a Liquid Glass one, so the colours match the web apps exactly.'], ['Backends', 'Desktop through GPUI, and a software renderer that is also the reference. Android, iOS and the web are not started.'], ['Checked by', 'Layout tests and golden-image tests that need no GPU, plus a test that the real GPUI output matches the reference.'], ['Missing', 'Text selection, very long lists, images, text wrapping, accessibility, and the Android, iOS and web backends. It is version zero.']],
-    runs: ['Rust 1.88 or newer', 'cargo test'], status: 'Version zero. Layout and the reference renderer are tested.', licence: 'MIT',
-    where: 'A Rust workspace: <code>cargo run -p turboui-demo</code>', port: 'none', blurb: 'Rust toolkit that lays a screen out once and draws it natively.',
-    links: [['Source', 'turboui', true]],
-    shots: [['turboui-demo', null, 'TurboUI’s demo screen, a server list in the style of TurboMC Server, drawn by TurboUI’s own software renderer.', 1200, 760]] },
 ];
 
 const named = (l) => apps.filter((a) => a.licence === l).map((a) => a.name).join(', ').replace(/, ([^,]*)$/, ' and $1');
@@ -137,19 +129,11 @@ const theirs = {
   turbomusic: [['home', 'Home: the recap, what to rank next and a month of listening.'], ['rank', 'Head to head: two songs, one winner.'], ['album', 'An album with its ratings.'], ['stats', 'Listening statistics.'], ['albums', 'The album grid in the Liquid Glass look.']],
   turbochat: [['chat-desktop', 'A conversation on a computer.'], ['chat-phone', 'The same on a phone.'], ['search', 'Search with a from: filter.'], ['camera', 'The camera with its filters, showing the browser’s test pattern.']],
 };
+// the screenshots of TurboSuite itself are its own repository's
+theirs['turbosuite-app'] = [['talk', 'Talking to it on a computer.'], ['apps', 'The suite’s apps, installed and updated from one place.'], ['settings', 'Settings.'], ['look', 'The looks.']];
 const bundled = (a) => theirs[a.id]?.map(([file, caption]) => ({ url: `${RAW}/${a.id}/HEAD/docs/screenshots/${file}.png`, caption })) ?? [...(a.shots ?? []).map((s) => [s[0], s[2]]), ...(a.phones ?? [])].map(([file, caption]) => ({ url: `/img/screens/${file}-dark.webp`, caption }));
-const groups = [
-  { title: 'The hub', apps: ['turbosuite-app'] },
-  { title: 'Listen and watch', apps: ['turbomusic', 'turboviewer', 'turbobox'] },
-  { title: 'Keep and plan', apps: ['turbokeep', 'turbopantry', 'turbobudget'] },
-  { title: 'Make', apps: ['turbocut', 'turbodocs', 'turboconfig-loader'] },
-  { title: 'Talk and play', apps: ['turbochat', 'turbomc-server'] },
-  { title: 'Underneath', apps: ['turboui'] },
-];
-for (const a of apps) if (!groups.some((g) => g.apps.includes(a.id))) throw new Error(`${a.id} is in no group`);
 const content = {
   notice: 'Vibecoded, for personal use first. An AI writes the code. These are not hand-written apps.',
-  groups,
   apps: apps.map((a) => ({
     id: a.id, name: a.name, blurb: a.blurb, tag: a.tag, body: text(a.body), facts: a.facts.map(([t, d]) => [t, text(d)]), runs: a.runs, status: a.status, licence: a.licence,
     links: a.links.map(([label, href, primary]) => ({ label, url: /^https?:/.test(href) ? href : `${GH}/${href}`, primary: !!primary })),
@@ -199,9 +183,9 @@ ${a.icon ? `<img src="${a.icon}" width="56" height="56" alt="">` : '<span></span
 </article>`;
 const index = page('TurboSuite', `<h1>Small apps for ordinary jobs, built to feel like one.</h1>
 <p class="hero-note"><strong>${esc(content.notice)}</strong> <a href="/about/">Read the note</a></p>
-${content.groups.map((g) => `<section><h2>${esc(g.title)}</h2>
-${g.apps.map((id) => appBlock(content.apps.find((a) => a.id === id))).join('\n')}
-</section>`).join('\n')}`);
+<section>
+${content.apps.map(appBlock).join('\n')}
+</section>`);
 const about = page('About TurboSuite: vibecoded, for personal use first', `<h1>About</h1>
 ${content.about.map((n) => `<h2>${esc(n.title)}</h2>\n<p>${esc(n.text)}</p>`).join('\n')}`);
 writeFileSync(join(site, 'index.html'), index);

@@ -25,9 +25,7 @@ extern "C" {
 }
 
 #[derive(Clone, Deserialize)]
-pub struct Content { pub groups: Vec<Group>, pub apps: Vec<App>, pub notice: String, pub about: Vec<Note> }
-#[derive(Clone, Deserialize)]
-pub struct Group { pub title: String, pub apps: Vec<String> }
+pub struct Content { pub apps: Vec<App>, pub notice: String, pub about: Vec<Note> }
 #[derive(Clone, Deserialize)]
 pub struct Note { pub title: String, pub text: String }
 #[derive(Clone, Deserialize)]
@@ -137,21 +135,26 @@ impl Site {
     }
 
     fn address(&self) -> String {
-        match (&self.app, self.tab.as_str()) { (Some(id), _) => format!("app/{id}"), (None, "about") => "about".into(), (None, "settings") => "look".into(), _ => String::new() }
+        match (&self.app, self.tab.as_str()) { (Some(id), _) => format!("app/{id}"), (None, "about") => "about".into(), (None, "settings") => "look".into(), _ => "apps".into() }
     }
 
     fn icon_of(a: &App) -> Picture {
         Picture { url: a.icon.clone().unwrap_or_default(), name: a.name.clone(), shape: Cut::Square, ..Picture::default() }
     }
 
+    /// The app's first screenshot, or its icon on a plate until there is one (assets/app.js draws both). A right click or a long press opens its links.
     fn card_of(a: &App) -> Part {
-        // a card's picture is the icon on a wide plate (assets/app.js draws it for an address ending in #card)
         let mut picture = Site::icon_of(a);
-        if !picture.url.is_empty() {
-            picture.url.push_str("#card");
-            picture.shape = Cut::Wide;
+        let main = OUT.with_borrow(|o| o.shots.get(&a.id).and_then(|s| s.first()).cloned()).or_else(|| a.shots.first().cloned());
+        match main {
+            Some(s) => picture = Picture { url: format!("{}#main", s.url), name: s.caption, shape: Cut::Wide, ..Picture::default() },
+            None if !picture.url.is_empty() => { picture.url.push_str("#card"); picture.shape = Cut::Wide; }
+            None => {}
         }
-        Tile { id: a.id.clone(), picture, title: a.name.clone(), note: a.blurb.clone(), act: Some(act("open").of(a.id.clone())), ..Tile::default() }.into()
+        let item = |label: &str, act: Act| MenuItem { label: label.into(), act, icon: None, on: false, bad: false, group: false, switch: None, amount: None, under: Vec::new() };
+        let mut menu = vec![item("Open", act("open").of(a.id.clone()))];
+        menu.extend(a.links.iter().map(|g| item(&g.label, act("leave").of(g.url.clone()))));
+        Tile { id: a.id.clone(), picture, title: a.name.clone(), note: a.blurb.clone(), act: Some(act("open").of(a.id.clone())), menu, ..Tile::default() }.into()
     }
 
     fn home(&self) -> Screen {
@@ -160,10 +163,7 @@ impl Site {
             text(Tone::Strong, &*self.content.notice),
             Part::Buttons { buttons: vec![button("Read the note", act("tab").of("about")).strong().icon(Icon::Info), button("Change the look", act("tab").of("settings")).icon(Icon::Settings)] },
         ]))];
-        for g in &self.content.groups {
-            let tiles = g.apps.iter().filter_map(|id| self.content.apps.iter().find(|a| &a.id == id)).map(Site::card_of).collect();
-            sections.push(wide(section(g.title.clone(), g.title.clone(), Set::Grid, tiles)));
-        }
+        sections.push(wide(section("apps", "", Set::Grid, self.content.apps.iter().map(Site::card_of).collect())));
         sections.push(wide(section("foot", "", Set::Bare, vec![
             quiet("TurboSuite is vibecoded: an AI writes the code, for personal use first."),
             Part::Buttons { buttons: vec![button("About", act("tab").of("about")), button("Source on GitHub", act("leave").of("https://github.com/TurboNZL")).icon(Icon::Code)] },
@@ -257,7 +257,7 @@ impl Page for Site {
             let before = self.address();
             for s in sent { self.hear(ui.ctx(), s); }
             let now = self.address();
-            if now != before { route(&now); }
+            if now != before { route(if now == "apps" { "" } else { &now }); }
             ui.ctx().request_repaint();
         }
         glass
