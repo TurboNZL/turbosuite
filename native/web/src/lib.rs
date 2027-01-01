@@ -89,13 +89,15 @@ fn photo() -> Box<dyn FnMut(&egui::Context, &str) -> Option<egui::load::SizedTex
     let mut held: HashMap<String, egui::TextureHandle> = HashMap::new();
     Box::new(move |ctx, url| {
         if url.is_empty() { return None; }
-        if let Some(t) = held.get(url) { return Some(egui::load::SizedTexture::from_handle(t)); }
-        let ready = OUT.with_borrow_mut(|o| match o.pictures.remove(url) {
-            Some((p, _)) => Some(p),
-            None => { if o.asked.insert(url.into()) { want(url); } None }
-        })?;
-        let t = held.entry(url.into()).or_insert_with(|| ctx.load_texture(url, ready, egui::TextureOptions::LINEAR));
-        Some(egui::load::SizedTexture::from_handle(t))
+        // a picture may arrive twice: the app's logo first, then the screenshot, which takes its place
+        let (ready, ask) = OUT.with_borrow_mut(|o| {
+            let ready = o.pictures.remove(url).map(|(p, _)| p);
+            let ask = ready.is_none() && !held.contains_key(url) && o.asked.insert(url.into());
+            (ready, ask)
+        });
+        if ask { want(url); } // outside the borrow: the page may answer at once
+        if let Some(p) = ready { held.insert(url.into(), ctx.load_texture(url, p, egui::TextureOptions::LINEAR)); }
+        held.get(url).map(egui::load::SizedTexture::from_handle)
     })
 }
 

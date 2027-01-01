@@ -4,6 +4,8 @@ Every image on the site is a real capture of the running app (Chromium through P
 
 Each capture is made **twice**, `MODE=dark` and `MODE=light` (the colour scheme the app follows), and becomes `<name>-dark.webp` and `<name>-light.webp`. The page shows the one that matches the look the visitor chose. (Per-palette captures would be 29 palettes times 25 images, so there are two.)
 
+**TurboDesktop** is not captured by these scripts: its four images are real captures of a demo KDE desktop (a private headless session with a made-up user, files and wallpaper), taken for its own repository and copied here. The stock apps and a browser's icon appear in them.
+
 ## The sample data and the sample pictures
 The data is invented: fictional artists and albums, a made-up household, a pretend budget. The pictures inside the apps (album covers, recipe pictures, the TurboCut clips, the trip picture in the Docs and Slides captures) are **drawn by `media.mjs`** (SVG rendered by Chromium; the clips are drawn frame by frame and joined by `ffmpeg`). They are not photographs and not made by an image model; they stand in for the photos a real library would have so the apps are not showing empty placeholders. The sandbox this was made in could not reach any photo host, which is why. If real, freely licensed photos are used later, say so on the About page and in this file.
 

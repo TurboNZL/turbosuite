@@ -113,6 +113,15 @@ const apps = [
     runs: ['Linux', 'Windows', 'macOS (unsigned)'], status: 'Usable, not yet proven on every system, says its README.', licence: 'PolyForm Noncommercial',
     where: 'A desktop app for Linux, Windows and macOS', port: 'none', blurb: 'Carries an OBS Studio setup between computers.',
     links: [['Get it', 'turboconfig-loader/releases', true], ['Source', 'turboconfig-loader']], },
+  // its repository is private, so no links, and its screenshots are the ones kept here
+  { id: 'turbodesktop', plat: 'Linux (KDE Plasma 6)', name: 'TurboDesktop', color: '#c26bf5', kind: 'App', icon: 'desktop',
+    tag: 'TurboEngine’s Material 3 Expressive style, on a KDE desktop.',
+    body: 'A look for KDE Plasma 6: pill shapes, joined tabs, flat icons and quick animations, with KDE’s layouts left where you know them. Not an app but a set of themes and widgets, with an undo script.',
+    facts: [['Colours', 'Eleven accents, each dark and light, picked in System Settings.'], ['Panel', 'Animated icon hover, a morphing loading shape while an app starts, and a joined pill clock.'], ['Launcher', 'KDE’s own layout with animated highlights and tabs.'], ['Controls', 'Pill buttons, TurboEngine’s sliders and rounded menus.']],
+    runs: ['KDE Plasma 6.6', 'Wayland'], status: 'Made and tried on one Kubuntu machine. The repository is private, so there is nothing to download.', licence: 'PolyForm Noncommercial',
+    where: 'Themes and widgets for KDE Plasma 6', port: 'none', blurb: 'A Material 3 Expressive look for KDE Plasma 6.',
+    links: [],
+    shots: [['desktop-desk-launcher', 'Launcher', 'The application launcher, on a demo desktop with a made-up user.', 1440, 900], ['desktop-desk-files', 'Files and terminal', 'Dolphin and Konsole with made-up files.', 1440, 900], ['desktop-desk-menu', 'Right-click', 'A right-click menu.', 1440, 900], ['desktop-desk-settings', 'System Settings', 'System Settings in the same style.', 1440, 900]] },
 ];
 
 const named = (l) => apps.filter((a) => a.licence === l).map((a) => a.name).join(', ').replace(/, ([^,]*)$/, ' and $1');
