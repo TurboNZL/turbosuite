@@ -143,20 +143,30 @@ impl Site {
         Picture { url: a.icon.clone().unwrap_or_default(), name: a.name.clone(), shape: Cut::Square, ..Picture::default() }
     }
 
-    fn row(a: &App) -> Part {
-        Line { id: a.id.clone(), picture: Some(Site::icon_of(a)), title: a.name.clone(), note: a.blurb.clone(), long: true, act: Some(act("open").of(a.id.clone())), ..Line::default() }.into()
+    fn card_of(a: &App) -> Part {
+        // a card's picture is the icon on a wide plate (assets/app.js draws it for an address ending in #card)
+        let mut picture = Site::icon_of(a);
+        if !picture.url.is_empty() {
+            picture.url.push_str("#card");
+            picture.shape = Cut::Wide;
+        }
+        Tile { id: a.id.clone(), picture, title: a.name.clone(), note: a.blurb.clone(), act: Some(act("open").of(a.id.clone())), ..Tile::default() }.into()
     }
 
     fn home(&self) -> Screen {
-        let mut sections = vec![wide(card("hello", "", vec![
+        let mut sections = vec![wide(section("hello", "", Set::Bare, vec![
             text(Tone::Big, "Small apps for ordinary jobs, built to feel like one."),
             text(Tone::Strong, &*self.content.notice),
-            Part::Buttons { buttons: vec![button("Read the note", act("tab").of("about")).icon(Icon::Info), button("Change the look", act("tab").of("settings")).icon(Icon::Settings)] },
+            Part::Buttons { buttons: vec![button("Read the note", act("tab").of("about")).strong().icon(Icon::Info), button("Change the look", act("tab").of("settings")).icon(Icon::Settings)] },
         ]))];
         for g in &self.content.groups {
-            let rows = g.apps.iter().filter_map(|id| self.content.apps.iter().find(|a| &a.id == id)).map(Site::row).collect();
-            sections.push(section(g.title.clone(), g.title.clone(), Set::Lines, rows));
+            let tiles = g.apps.iter().filter_map(|id| self.content.apps.iter().find(|a| &a.id == id)).map(Site::card_of).collect();
+            sections.push(wide(section(g.title.clone(), g.title.clone(), Set::Grid, tiles)));
         }
+        sections.push(wide(section("foot", "", Set::Bare, vec![
+            quiet("TurboSuite is vibecoded: an AI writes the code, for personal use first."),
+            Part::Buttons { buttons: vec![button("About", act("tab").of("about")), button("Source on GitHub", act("leave").of("https://github.com/TurboNZL")).icon(Icon::Code)] },
+        ])));
         Screen { title: "TurboSuite".into(), sections, ..Screen::default() }
     }
 
@@ -167,9 +177,18 @@ impl Site {
             wide(card("what", "", vec![text(Tone::Plain, &*a.body)])),
         ];
         let shots = OUT.with_borrow(|o| o.shots.get(&a.id).cloned()).unwrap_or_else(|| a.shots.clone());
-        if !shots.is_empty() {
-            let parts = shots.iter().flat_map(|s| [Part::Picture(Picture { url: s.url.clone(), name: s.caption.clone(), shape: if OUT.with_borrow(|o| o.tall.contains(&s.url)) { Cut::Tall } else { Cut::Usual }, ..Picture::default() }), quiet(&*s.caption)]).collect();
-            sections.push(wide(card("shots", "Screenshots", parts)));
+        // phone screens stand side by side; wider ones get a card each, two to a row where there is room
+        let (tall, flat): (Vec<&ShotOf>, Vec<&ShotOf>) = shots.iter().partition(|x| OUT.with_borrow(|o| o.tall.contains(&x.url)));
+        for (i, x) in flat.iter().enumerate() {
+            sections.push(card(format!("shot{i}"), "", vec![Part::Picture(Picture { url: x.url.clone(), name: x.caption.clone(), ..Picture::default() }), quiet(&*x.caption)]));
+        }
+        if !tall.is_empty() {
+            // a tile has two lines for a name and two under it, so a long caption is split at its first pause
+            let tiles = tall.iter().map(|x| {
+                let (title, note) = [". ", ": ", ", ", "; "].iter().filter_map(|p| x.caption.find(p)).min().map_or((x.caption.as_str(), ""), |i| (&x.caption[..i], x.caption[i + 2..].trim()));
+                Tile { id: x.url.clone(), title: title.trim_end_matches('.').into(), note: note.into(), picture: Picture { url: x.url.clone(), name: x.caption.clone(), shape: Cut::Tall, ..Picture::default() }, act: Some(act("leave").of(x.url.clone())), ..Tile::default() }.into()
+            }).collect();
+            sections.push(wide(section("phones", "On a phone", Set::Grid, tiles)));
         }
         sections.push(section("facts", "What it does", Set::Lines, a.facts.iter().map(|(t, d)| Line { id: t.clone(), title: t.clone(), note: d.clone(), long: true, ..Line::default() }.into()).collect()));
         sections.push(card("state", "Where it stands", vec![text(Tone::Plain, &*a.status), quiet(format!("Licence: {}", a.licence))]));
@@ -179,7 +198,6 @@ impl Site {
     fn about(&self) -> Screen {
         let sections = self.content.about.iter().enumerate().map(|(i, n)| card(format!("n{i}"), n.title.clone(), vec![text(Tone::Plain, &*n.text)])).chain([card("out", "Elsewhere", vec![Part::Buttons { buttons: vec![
             button("Source on GitHub", act("leave").of("https://github.com/TurboNZL")).icon(Icon::Code),
-            button("Plain page", act("leave").of("/about/?plain")).icon(Icon::FileText),
         ] }])]).collect();
         Screen { title: "About".into(), sections, ..Screen::default() }
     }

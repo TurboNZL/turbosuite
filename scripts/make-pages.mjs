@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Writes site/index.html and site/about/index.html from the data below. The output is committed (Cloudflare Pages serves site/ as it is, no build step);
+// Writes site/content.json (what the drawn site says) and the written pages from the data below. The output is committed (Cloudflare Pages serves site/ as it is, no build step);
 // run this after changing the copy or the list of screenshots:  node scripts/make-pages.mjs
-// Every screenshot exists twice, <name>-dark.webp and <name>-light.webp (tools/screenshots), and the page shows the one that matches the current look.
-import { writeFileSync, mkdirSync, existsSync, readFileSync } from 'node:fs';
+// Screenshots come from each app's repository where it has them (see CLAUDE.md), else the dark ones under site/img/screens.
+import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -16,7 +16,6 @@ function stamp() {
 
 const site = join(dirname(fileURLToPath(import.meta.url)), '..', 'site');
 const GH = 'https://github.com/TurboNZL';
-const SCREENS = join(site, 'img', 'screens');
 
 // shots: [file, tab label, caption, width, height]; phones: [file, caption]
 const apps = [
@@ -129,119 +128,6 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g
 const plain = (s) => s.replace(/<[^>]+>/g, '');
 const num = (i) => String(i + 1).padStart(2, '0');
 
-function pic(file, w, h, alt, { lazy = true, priority = false, cls = '' } = {}) {
-  const a = lazy ? ' loading="lazy" decoding="async"' : priority ? ' fetchpriority="high"' : '';
-  return ['dark', 'light'].map((m) => {
-    const src = `img/screens/${file}-${m}.webp`;
-    if (!existsSync(join(site, src))) throw new Error(`missing ${src}`);
-    return `<img class="shot-${m}${cls ? ' ' + cls : ''}" src="/${src}" width="${w}" height="${h}" alt="${esc(alt)}"${a}>`;
-  }).join('');
-}
-
-function linkHtml([label, href, primary, ext]) {
-  const url = /^https?:/.test(href) ? href : `${GH}/${href}`;
-  return primary ? `<a class="btn btn-accent" href="${url}"${ext ? ' rel="noopener"' : ''}>${label}</a>` : `<a class="textlink" href="${url}">${label}</a>`;
-}
-
-function appHtml(a, i) {
-  const rail = `<div class="rail"><span class="num" aria-hidden="true">${num(i)}</span>${a.icon ? `<img src="/img/apps/${a.icon}.svg" width="64" height="64" alt="">` : `<span class="ui-tile" style="width:4.2rem;height:4.2rem;font-size:1.5rem;margin-top:1rem" aria-hidden="true">${a.tile}</span>`}<dl><div><dt>Kind</dt><dd>${a.kind}</dd></div><div><dt>Status</dt><dd>${a.status}</dd></div><div><dt>Licence</dt><dd>${a.licence}</dd></div></dl></div>`;
-  let show = '';
-  if (a.shots) {
-    const tabs = a.shots.length > 1 ? `<div class="tabs" role="group" aria-label="${a.name} screenshots">${a.shots.map((s, j) => `<button type="button" class="tab bt-tab" aria-pressed="${j === 0}" data-show="${j}">${s[1]}</button>`).join('')}</div>` : '';
-    const figs = a.shots.map((s) => `<figure class="stage" data-shot><div class="shot card frame">${pic(s[0], s[3], s[4], s[2])}</div><figcaption>${s[2]}</figcaption></figure>`).join('');
-    const phones = a.phones ? `<div class="phones">${a.phones.map((p) => `<figure><div class="shot card frame phone">${pic(p[0], 390, 844, p[1])}</div><figcaption>${p[1]}</figcaption></figure>`).join('')}</div>` : '';
-    show = `<div class="showcase"><div class="stage-wrap" data-tabs>${tabs}${figs}</div>${phones}</div>`;
-  }
-  return `
-  <section class="app reveal" id="${a.id}" style="--app:${a.color}" aria-labelledby="${a.id}-h">
-    <div class="wrap app-grid">
-      ${rail}
-      <div class="app-main">
-        <h2 id="${a.id}-h">${a.name}</h2>
-        <p class="tag">${a.tag}</p>
-        <p class="body">${a.body}</p>
-        <dl class="facts">${a.facts.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl>
-        <p class="runs-on">Runs on: <b>${a.runs.join('</b> · <b>')}</b></p>
-        <div class="links">${a.links.map(linkHtml).join('')}</div>
-        ${a.note ? `<p class="note">${a.note}</p>` : ''}
-        ${show}
-      </div>
-    </div>
-  </section>`;
-}
-
-const head = (title, desc, path, extra = '') => `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${title}</title>
-<meta name="description" content="${esc(desc)}">
-<meta name="theme-color" content="#0b0b0e">
-<meta name="color-scheme" content="dark light">
-<link rel="canonical" href="https://turbosuite.prismalite.org${path}">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="TurboSuite">
-<meta property="og:title" content="${esc(title)}">
-<meta property="og:description" content="${esc(desc)}">
-<meta property="og:url" content="https://turbosuite.prismalite.org${path}">
-<meta property="og:image" content="https://turbosuite.prismalite.org/og.png">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
-<link rel="apple-touch-icon" href="/icon-192.png">
-${extra}<script src="/assets/boot.js"></script>
-<script type="module" src="/assets/app.js?v=${stamp()}"></script>
-<link rel="stylesheet" href="/vendor/turbothemes/base.css">
-<link rel="stylesheet" href="/assets/motion.css">
-<link rel="stylesheet" href="/assets/site.css">
-</head>`;
-
-const top = (here) => `<body>
-<a class="skip" href="#main">Skip to the content</a>
-
-<header class="site-top bt-top">
-  <div class="wrap">
-    <a class="brand" href="/"><img src="/icon-192.png" width="32" height="32" alt=""><span>TurboSuite</span></a>
-    <nav class="site-nav" aria-label="Sections">
-      <a href="/#apps">Apps</a>
-      <a class="opt" href="/#looks">Looks</a>
-      <a class="opt" href="/#engine">Engine</a>
-      <a class="opt" href="/#run">Run it</a>
-      <a href="/about/"${here === 'about' ? ' aria-current="page"' : ''}>About</a>
-    </nav>
-    <button type="button" class="btn look-open" data-look-open hidden>Look</button>
-  </div>
-</header>
-`;
-
-const foot = `
-<footer class="site-foot">
-  <div class="wrap">
-    <div>
-      <h2>TurboSuite</h2>
-      <p>Small apps that look, move and update the same way. They are vibecoded and made for personal use first: <a href="/about/">read the whole note</a>.</p>
-      <p>Every screenshot on this site is a real capture of the running app, filled with sample data and sample pictures. Nothing is generated by an image model.</p>
-    </div>
-    <div>
-      <h2>Elsewhere</h2>
-      <ul><li><a href="${GH}">All the apps on GitHub</a></li><li><a href="${GH}/turboengine">turboengine</a>, the shared reference</li><li><a href="${GH}/turbosuite">This site’s source</a></li></ul>
-    </div>
-    <div>
-      <h2>Licences, privacy</h2>
-      <p>Licences differ by app: PolyForm Noncommercial or MIT, and GPL-3.0 for TurboMC Server. <a href="/about/">Which is which</a>.</p>
-      <p>This site loads no third-party scripts, fonts or trackers. Screenshots may come from the apps’ own repositories on GitHub.</p>
-    </div>
-  </div>
-</footer>
-
-<script src="/vendor/turbothemes/engine.global.js"></script>
-<script src="/assets/picker.js"></script>
-<script src="/assets/site.js"></script>
-</body>
-</html>
-`;
-
 // ------------------------------------------------------------------ what the drawn site (native/web) says: the same data, without markup
 const text = (s) => s.replace(/<[^>]+>/g, '');
 // an app's screenshots: its own repository's docs/screenshots/site.json where there is one (assets/app.js), these until then
@@ -261,7 +147,7 @@ const groups = [
   { title: 'Underneath', apps: ['turboui'] },
 ];
 for (const a of apps) if (!groups.some((g) => g.apps.includes(a.id))) throw new Error(`${a.id} is in no group`);
-writeFileSync(join(site, 'content.json'), JSON.stringify({
+const content = {
   notice: 'Vibecoded, for personal use first. An AI writes the code. These are not hand-written apps.',
   groups,
   apps: apps.map((a) => ({
@@ -275,169 +161,50 @@ writeFileSync(join(site, 'content.json'), JSON.stringify({
     { title: 'Licences', text: `PolyForm Noncommercial: ${named('PolyForm Noncommercial')}. MIT: ${named('MIT')}. GPL-3.0: TurboMC Server, a fork of Prism Launcher.` },
     { title: 'Privacy', text: 'This site has no trackers, analytics or third-party scripts. The one thing it fetches from elsewhere is screenshots, from the apps’ own repositories on GitHub. It remembers your chosen look in this browser.' },
   ],
-}));
+};
+writeFileSync(join(site, 'content.json'), JSON.stringify(content));
 
-// ------------------------------------------------------------------ the home page
-const shotsCount = apps.filter((a) => a.shots).length;
-const index = `${head('TurboSuite: small vibecoded apps that look and update the same way', `TurboSuite: ${apps.filter((a) => a.kind === 'App').map((a) => a.name).join(', ')} and the TurboUI toolkit. Vibecoded apps made for personal use first. Source on GitHub, one shared engine.`, '/', '<link rel="prefetch" href="/about/">\n<link rel="preload" href="/assets/fonts/fraunces-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>\n')}
-${top('home')}
-<main id="main">
-  <div class="hero" id="top">
-    <div class="wrap hero-grid">
-      <div>
-        <p class="kicker">${apps.filter((a) => a.kind === 'App').length} apps and a toolkit · source on GitHub</p>
-        <h1>Small apps for <span class="hl">ordinary jobs</span>, built to feel like one.</h1>
-        <p class="lede">Music you rank, recipes that talk to your shopping list, notes, chat, video, documents, a budget, your own YouTube history, and one app that ties them together by voice. The source of every one is public, and they are built to look, move and update the same way.</p>
-        <div class="cta">
-          <a class="btn btn-accent" href="#apps">See the apps</a>
-          <button type="button" class="btn look-open" data-look-open hidden>Try another look</button>
-        </div>
-        <p class="hero-note"><strong>Vibecoded, for personal use first.</strong> An AI writes the code. These are not hand-written apps; they are one person’s vision, made to fit one life. <a href="/about/">Read the note</a></p>
-      </div>
-      <div class="collage">
-        <figure class="shot card frame shot-main" style="margin:0">${pic('music-desk-albums', 1440, 900, 'TurboMusic’s album grid, every album with its own cover', { lazy: false, priority: true })}</figure>
-        <figure class="shot card frame shot-phone a">${pic('pantry-phone-shopping', 390, 844, 'TurboPantry’s shopping list on a phone', { lazy: false, priority: true })}</figure>
-        <figure class="shot card frame shot-phone b">${pic('keep-phone-home', 390, 844, 'TurboKeep’s task list on a phone', { lazy: false, priority: true })}</figure>
-      </div>
-    </div>
-  </div>
-
-  <section id="apps" class="reveal" aria-labelledby="apps-h" style="padding-bottom:1.5rem">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="kicker">In this suite</p>
-        <h2 id="apps-h">What is here</h2>
-        <p>${apps.filter((a) => a.kind === 'App').length} apps and one toolkit. Pick one to jump to it.</p>
-      </div>
-      <ol class="index">
-${apps.map((a, i) => `        <li><a href="#${a.id}"><span class="n">${num(i)}</span><span class="nm">${a.icon ? `<img src="/img/apps/${a.icon}.svg" width="32" height="32" alt="">` : `<span class="ui-tile" style="--app:${a.color};width:1.9rem;height:1.9rem;font-size:.7rem" aria-hidden="true">${a.tile}</span>`}${a.name}</span><span class="what">${a.blurb}</span><span class="meta"><b>${a.kind}</b> · ${a.plat}</span></a></li>`).join('\n')}
-      </ol>
-    </div>
-  </section>
-
-  <div id="app-list">
-${apps.map(appHtml).join('\n')}
-  </div>
-
-  <section id="looks" class="band reveal" aria-labelledby="looks-h">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="kicker">Looks</p>
-        <h2 id="looks-h">One app, as many looks as you like</h2>
-        <p>The apps draw their looks from one theme engine, so a look is a setting, not a rebuild; which looks each one carries differs. Below is TurboMusic’s album page in four. This page uses the same engine: press <b>Look</b> in the corner to change it, and the screenshots follow (every capture exists in a dark and a light version).</p>
-      </div>
-      <div class="looks">
-        <figure class="shot card frame"><img src="/img/screens/turbomusic-look-dark.webp" width="1440" height="560" alt="Albums page in TurboMusic with its own dark palette" loading="lazy" decoding="async"><figcaption><span>Own dark palette, Standard v2</span><span>TurboMusic</span></figcaption></figure>
-        <figure class="shot card frame"><img src="/img/screens/turbomusic-look-light.webp" width="1440" height="560" alt="Albums page in TurboMusic with the light palette" loading="lazy" decoding="async"><figcaption><span>Light palette, Standard v2</span><span>TurboMusic</span></figcaption></figure>
-        <figure class="shot card frame"><img src="/img/screens/turbomusic-look-glass.webp" width="1440" height="560" alt="Albums page in TurboMusic in the Glass lens style" loading="lazy" decoding="async"><figcaption><span>Glass lens</span><span>TurboMusic</span></figcaption></figure>
-        <figure class="shot card frame"><img src="/img/screens/turbomusic-look-cyber.webp" width="1440" height="560" alt="Albums page in TurboMusic in the Neon night style" loading="lazy" decoding="async"><figcaption><span>Neon night</span><span>TurboMusic</span></figcaption></figure>
-      </div>
-      <p class="fine">The engine’s web themes run to dozens of UI styles and palettes. This site loads the neutral set (9 styles, 29 palettes), the one the engine keeps free of other companies’ names and trade dress. The screenshots come in two versions, dark and light, and follow whichever palette is active; they do not follow each palette’s exact colours.</p>
-    </div>
-  </section>
-
-  <section id="engine" class="reveal" aria-labelledby="engine-h">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="kicker">Underneath</p>
-        <h2 id="engine-h">One engine underneath</h2>
-        <p>The apps do not share a library. They share a reference: <a href="${GH}/turboengine">turboengine</a> holds working modules that each app copies, pins to a commit and upgrades on purpose. That is why they feel alike without being tied together.</p>
-      </div>
-      <div class="cols">
-        <div><span class="kicker-n">01</span><h3>Themes, layouts, motion</h3><p>One theme package, one set of hook classes, one motion language: new things arrive, a replaced list swaps, a panel slides in, a window pops.</p></div>
-        <div><span class="kicker-n">02</span><h3>Releases that update themselves</h3><p>Every merge to <code>main</code> becomes a release, numbered by year, month and a counter (like <code>v2026.10.3</code>), and the installed apps update themselves from it.</p></div>
-        <div><span class="kicker-n">03</span><h3>A logo you can tell apart</h3><p>One shape for all of them, a turbocharger’s housing; each app puts its own mark inside it, in its own colour.</p><div class="logo-family">${apps.filter((a) => a.icon).map((a) => `<img src="/img/apps/${a.icon}.svg" width="38" height="38" alt="" loading="lazy">`).join('')}</div></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="run" class="band reveal" aria-labelledby="run-h">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="kicker">Hosting</p>
-        <h2 id="run-h">Where each one runs</h2>
-        <p>Your data stays on your own machines. Server apps each take their own port, so several can live on one Raspberry Pi.</p>
-      </div>
-      <div class="table-wrap">
-        <table class="runs">
-          <thead><tr><th scope="col">Name</th><th scope="col">Runs as</th><th scope="col">Port</th><th scope="col">Licence</th></tr></thead>
-          <tbody>
-${apps.map((a) => `            <tr><td>${a.name}</td><td>${a.where}</td><td>${/^\d+$/.test(a.port) ? `<code>${a.port}</code>` : a.port}</td><td>${a.licence}</td></tr>`).join('\n')}
-          </tbody>
-        </table>
-      </div>
-      <p class="fine">Servers sit happily behind a Cloudflare Tunnel with Access. Each app’s README has the one-command installer and the details.</p>
-    </div>
-  </section>
+// ------------------------------------------------------------------ the written pages: the same words, for a browser that cannot draw them
+const page = (title, body) => `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc('Small vibecoded apps for ordinary jobs, built to feel like one.')}">
+<meta name="theme-color" content="#0f0f0f">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:image" content="https://turbosuite.prismalite.org/og.png">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<script src="/assets/boot.js"></script>
+<link rel="stylesheet" href="/assets/site.css">
+<script type="module" src="/assets/app.js?v=${stamp()}"></script>
+</head>
+<body>
+<header><a class="name" href="/"><img src="/icon.svg" width="32" height="32" alt="">TurboSuite</a><nav class="site-nav"><a href="/about/">About</a><a href="${GH}">GitHub</a></nav></header>
+<main>
+${body}
 </main>
-${foot}`;
-
-// ------------------------------------------------------------------ the about page
-const about = `${head('About TurboSuite: vibecoded, for personal use first', 'TurboSuite’s apps are vibecoded: an AI writes the code, one person supplies the vision. They are made for personal use first, and not presented as hand-written work.', '/about/', '<link rel="prefetch" href="/">\n<link rel="preload" href="/assets/fonts/fraunces-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>\n')}
-${top('about')}
-<main id="main">
-  <div class="about-hero">
-    <div class="wrap">
-      <p class="kicker">About this suite</p>
-      <h1>Vibecoded, and <span class="hl">for personal use first</span>.</h1>
-      <p class="lede">Read this before you install anything. It says plainly how the apps on this site are made, what they are for, and what that means if you want to use one.</p>
-      <div class="notice">
-        <h2>In one paragraph</h2>
-        <p>Every app on this site is <strong>vibecoded</strong>: Turbo tells an AI (Claude) what is wanted, looks at what comes back, and steers until it is right. The code was not written by hand, and it is not presented as hand-crafted work. What comes from a person is the vision: what each app is for, how it should feel, what it must never do, and every decision about it.</p>
-      </div>
-    </div>
-  </div>
-
-  <div class="wrap about-grid" style="padding-bottom:1rem">
-    <div class="rail-label">How it works</div>
-    <div class="prose">
-      <h2>What “vibecoded” means here</h2>
-      <p>A person describes an app in plain words, an AI writes it, and the person runs it, reads what came back, and says what is wrong. Round after round, until it does what was wanted. The person decides; the AI types.</p>
-      <p>That is a different thing from software written by hand, and it should not be mistaken for it. These apps are not hand-crafted, and nothing on this site says they are.</p>
-      <ul>
-        <li><strong>From a person:</strong> what each app is for, the way it should feel, what it must never do, and every decision about how it behaves.</li>
-        <li><strong>From the AI:</strong> the code, and the tests that go with it.</li>
-        <li><strong>Checked by running it:</strong> where an app’s own notes say something has not been run, such as on a phone, this site says so too, and calls the app early.</li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="wrap about-grid" style="padding-bottom:1rem">
-    <div class="rail-label">For personal use</div>
-    <div class="prose">
-      <h2>Made to fit one life first</h2>
-      <p>The apps exist because they were wanted for everyday life, so they fit those habits before anyone else’s. If they suit you too, great. Expect rough edges, and expect them to change when those needs do.</p>
-      <p>Their source is shared because they might be useful, not because they are products built for everyone. Read an app’s README before you rely on it, and keep your own backups of anything you cannot lose.</p>
-    </div>
-  </div>
-
-  <div class="wrap about-grid" style="padding-bottom:1rem">
-    <div class="rail-label">The pictures</div>
-    <div class="prose">
-      <h2>About the screenshots</h2>
-      <p>Every screenshot is a real capture of the running app, taken with a script in a real browser. Nothing on this site is drawn, mocked up or made by an image model to look like an app.</p>
-      <ul>
-        <li><strong>The data is invented.</strong> The artists, recipes, notes, budget and videos are made up for the captures.</li>
-        <li><strong>The pictures inside the apps are drawn by a script.</strong> The album covers, recipe pictures and the clip in TurboCut are simple drawings made with code, standing in for the real photos a real library would have. They are not photographs.</li>
-        <li><strong>Each capture is made twice,</strong> in a dark and a light version, and the page shows the one that matches the look you have chosen.</li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="wrap about-grid" style="padding-bottom:3rem">
-    <div class="rail-label">Licences</div>
-    <div class="prose">
-      <h2>Licences and independence</h2>
-      <p>${named('PolyForm Noncommercial')} are under the PolyForm Noncommercial License 1.0.0: free to use, change and share for noncommercial purposes, while selling them needs a separate licence. Releases from before 7 December 2026 were MIT and stay MIT for whoever has them. This is not an open source licence.</p>
-      <p>${named('MIT')} are MIT licensed. TurboMC Server is a fork of Prism Launcher and so uses the GPL-3.0. It is not affiliated with, endorsed by or supported by the Prism Launcher project, Mojang or Microsoft.</p>
-      <p>This site loads no third-party scripts, fonts or trackers. Screenshots may come from the apps’ own repositories on GitHub.</p>
-      <p><a class="textlink" href="/#apps">Back to the apps</a></p>
-    </div>
-  </div>
-</main>
-${foot}`;
-
+<footer class="site-foot">TurboSuite is vibecoded: an AI writes the code, for personal use first. <a href="/about/">About</a></footer>
+</body>
+</html>
+`;
+const appBlock = (a) => `<article id="${a.id}">
+${a.icon ? `<img src="${a.icon}" width="56" height="56" alt="">` : '<span></span>'}
+<div><h3>${esc(a.name)}</h3><p>${esc(a.tag)} ${esc(a.body)}</p>
+<p class="quiet">${esc(a.runs.join(' · '))} · ${esc(a.licence)}</p>
+<p>${a.links.map((l) => `<a href="${l.url}">${esc(l.label)}</a>`).join(' ')}</p></div>
+</article>`;
+const index = page('TurboSuite', `<h1>Small apps for ordinary jobs, built to feel like one.</h1>
+<p class="hero-note"><strong>${esc(content.notice)}</strong> <a href="/about/">Read the note</a></p>
+${content.groups.map((g) => `<section><h2>${esc(g.title)}</h2>
+${g.apps.map((id) => appBlock(content.apps.find((a) => a.id === id))).join('\n')}
+</section>`).join('\n')}`);
+const about = page('About TurboSuite: vibecoded, for personal use first', `<h1>About</h1>
+${content.about.map((n) => `<h2>${esc(n.title)}</h2>\n<p>${esc(n.text)}</p>`).join('\n')}`);
 writeFileSync(join(site, 'index.html'), index);
 mkdirSync(join(site, 'about'), { recursive: true });
 writeFileSync(join(site, 'about', 'index.html'), about);
-console.log(`wrote site/index.html (${index.length} bytes) and site/about/index.html (${about.length} bytes); ${shotsCount} apps with captures`);
+console.log(`wrote site/index.html (${index.length} bytes), site/about/index.html (${about.length} bytes) and site/content.json`);

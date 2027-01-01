@@ -25,14 +25,22 @@ window.site = {
     const picture = new Image();
     picture.crossOrigin = 'anonymous';
     picture.onload = () => {
-      const icon = url.endsWith('.svg');
+      // a card shows the icon smaller, on a wide plate of the icon's own ground colour
+      const card = url.endsWith('#card');
+      const icon = card || url.endsWith('.svg');
       // a phone's screen is shown narrow and whole: centred in a 9:16 frame, which the painter would otherwise cut it to
       const tall = !icon && picture.naturalHeight > picture.naturalWidth * 1.2;
       const drawnWide = icon ? 192 : Math.min(picture.naturalWidth, tall ? 520 : 1600);
-      const height = icon ? 192 : Math.round((picture.naturalHeight * drawnWide) / picture.naturalWidth);
-      const width = tall ? Math.max(drawnWide, Math.round((height * 9) / 16)) : drawnWide;
+      const height = card ? 270 : icon ? 192 : Math.round((picture.naturalHeight * drawnWide) / picture.naturalWidth);
+      const width = card ? 480 : tall ? Math.max(drawnWide, Math.round((height * 9) / 16)) : drawnWide;
       const to = Object.assign(document.createElement('canvas'), { width, height }).getContext('2d', { willReadFrequently: true });
-      to.drawImage(picture, (width - drawnWide) / 2, 0, drawnWide, height);
+      to.drawImage(picture, (width - drawnWide) / 2, card ? (height - drawnWide) / 2 : 0, drawnWide, card ? drawnWide : height);
+      if (card) {
+        const [r, g, b] = to.getImageData((width - drawnWide) / 2 + 2, (height - drawnWide) / 2 + 2, 1, 1).data;
+        to.globalCompositeOperation = 'destination-over';
+        to.fillStyle = `rgb(${r}, ${g}, ${b})`;
+        to.fillRect(0, 0, width, height);
+      }
       wasm.give(url, width, height, new Uint8Array(to.getImageData(0, 0, width, height).data.buffer));
     };
     picture.src = url;
@@ -44,12 +52,15 @@ window.site = {
   save(key, value) { try { localStorage.setItem(`suite.${key}`, value); } catch { /* not remembered */ } },
   leave(url) { location.assign(url); },
   shown(ground) {
+    document.documentElement.classList.remove('drawing');
     document.documentElement.classList.add('drawn');
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', ground);
     canvas = document.querySelector('body > canvas');
     canvas?.focus();
   },
 };
+
+const gaveUp = (why) => { document.documentElement.classList.remove('drawing'); console.warn(why); };
 
 async function begin() {
   // asked for once, the written pages stay for this visit, so their links keep working as written pages
@@ -58,6 +69,7 @@ async function begin() {
     if (sessionStorage.getItem('suite.plain')) return;
   } catch { if (location.search.includes('plain')) return; }
   if (!document.createElement('canvas').getContext('webgl2')) return;
+  document.documentElement.classList.add('drawing');
   const [module, content] = await Promise.all([import(`/wasm/site.js${stamp}`), fetch('/content.json').then((r) => (r.ok ? r.text() : Promise.reject(new Error(r.status))))]);
   await module.default({ module_or_path: `/wasm/site_bg.wasm${stamp}` });
   wasm = module;
@@ -67,4 +79,4 @@ async function begin() {
   wasm.start(content, location.hash, kept('look'), kept('palette'));
   list(location.hash);
 }
-if (document.readyState === 'loading') addEventListener('DOMContentLoaded', () => begin().catch(console.warn)); else begin().catch(console.warn);
+if (document.readyState === 'loading') addEventListener('DOMContentLoaded', () => begin().catch(gaveUp)); else begin().catch(gaveUp);
