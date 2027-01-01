@@ -47,6 +47,7 @@ See `README.md`.
 
 ## Session log
 
+- 2027-01-01 (later still), the owner asked: TurboDesktop added (private repository, so no links, its screenshots kept in `site/img/screens`, and `assets/app.js` asks no repository for an app without links); each app's logo sits in the bottom right of its card and stands in while a screenshot loads (`assets/app.js` composes both; `native/web` now lets a picture be replaced). `site/wasm` was rebuilt.
 - 2026-12-31: rebuilt as a drawn (WebAssembly) site with screenshots from the apps' repositories, new icons and descriptions.
 - 2026-12-30: brought up to date with the releases. Added the TurboSuite app, TurboChat, TurboViewer and TurboConfig Loader (no captures yet). **Licences changed:** most apps are now PolyForm Noncommercial (MIT before 2026-12-07), so the page must not call the suite open source; MIT: Docs, Budget, Box, Chat, UI; GPL-3.0: MC Server. This replaces "all MIT" under Accuracy below. TurboBudget has no releases, so no "Get it" link. Not done: retaking the screenshots (they date from October and November) and capturing the new apps.
 - 2026-11-26 (latest): Fraunces for headings (self-hosted); the index now lists every platform per app (`plat` in `make-pages.mjs`); the "No screenshots yet" panels and the matching About bullet are gone. Pushed to `main` directly again.
