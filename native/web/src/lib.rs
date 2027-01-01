@@ -123,6 +123,7 @@ impl Site {
         let palette = if Palette::all().iter().any(|p| p.0 == palette) { palette } else { "red" };
         let mut painter = Painter::new(ctx, palette, Kitchen { photo: photo(), icon, ..Kitchen::new(Words::of("TurboSuite")) });
         painter.wear_look(ctx, look, palette);
+        painter.tabs_on_top = true; // a website has its menu at the top; a narrow window keeps it at the bottom
         let mut site = Site { painter, content, tab: "apps".into(), app: None, look: look.into(), palette: palette.into(), drawn: false };
         site.read(hash);
         site
